@@ -13,6 +13,7 @@ import { ThemeToggle } from "@/components/layout/navigation";
 import { signOut } from "@/features/auth/actions";
 import { switchFamily, updateFamilySettings, updateProfile } from "@/features/family/actions";
 import { TIMEZONES } from "@/features/family/constants";
+import { STATES } from "@/lib/holidays";
 import { initialActionState, type ActionState } from "@/lib/actions/types";
 import { hasAccess } from "@/lib/modules";
 import { cn } from "@/lib/utils";
@@ -90,6 +91,15 @@ export function SettingsPage({
                 {[...new Set([family.timezone, ...TIMEZONES])].map((tz) => (
                   <option key={tz} value={tz}>
                     {tz.replace("_", " ")}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Bundesland" htmlFor="stateCode" hint="Für Feiertage und Schulferien im Kalender" error={familyState.fieldErrors?.stateCode}>
+              <Select id="stateCode" name="stateCode" defaultValue={family.stateCode} disabled={!canEditFamily}>
+                {Object.entries(STATES).map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name}
                   </option>
                 ))}
               </Select>

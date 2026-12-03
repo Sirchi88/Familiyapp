@@ -18,6 +18,7 @@ export interface ClientFamilyContext {
     id: string;
     name: string;
     timezone: string;
+    stateCode: string;
     locationName: string | null;
     latitude: number | null;
     longitude: number | null;

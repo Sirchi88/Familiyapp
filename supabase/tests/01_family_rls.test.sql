@@ -80,7 +80,7 @@ select is((select count(*)::int from profiles), 1, 'Fremder sieht nur sein eigen
 
 update families set name = 'Gehackt';
 select pg_temp.logout();
-select is((select name from families), 'Familie Muster', 'Fremder kann Familie nicht ändern');
+select is((select name from families where id = (select v from t_ids where k='fam')), 'Familie Muster', 'Fremder kann Familie nicht ändern');
 
 select pg_temp.login('00000000-0000-0000-0000-00000000000d');
 select throws_ok(
@@ -97,7 +97,7 @@ select throws_ok(
 -- ---------------------------------------------------------------------------
 select pg_temp.logout();
 insert into t_ids select 'code_parent', null;
-create temp table t_codes on commit drop as select role::text as role, code from family_invitations;
+create temp table t_codes on commit drop as select role::text as role, code from family_invitations where family_id = (select v from t_ids where k='fam');
 grant all on t_codes to authenticated;
 
 select pg_temp.login('00000000-0000-0000-0000-00000000000b');
@@ -124,7 +124,7 @@ select throws_ok(
 
 -- Elternteil darf Familieneinstellungen nicht ändern (nur lesen)
 update families set name = 'Neu' where id = (select v from t_ids where k='fam');
-select is((select name from families), 'Familie Muster', 'Elternteil kann Familieneinstellungen nicht ändern');
+select is((select name from families where id = (select v from t_ids where k='fam')), 'Familie Muster', 'Elternteil kann Familieneinstellungen nicht ändern');
 
 -- ---------------------------------------------------------------------------
 -- Clara übernimmt das Kinderprofil "Mia"

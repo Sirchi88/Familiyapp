@@ -27,6 +27,8 @@ import { resetDashboardLayout, saveDashboardLayout } from "./actions";
 import { mergeLayout, moveTile, type TileState } from "./layout";
 import { TILE_REGISTRY, type TileDefinition } from "./registry";
 import { BirthdaysTile } from "./tiles/birthdays-tile";
+import { EventsTile, type EventsTileData } from "./tiles/events-tile";
+import { TasksTile, type TasksTileData } from "./tiles/tasks-tile";
 import { FamilyTile } from "./tiles/family-tile";
 import { SetupTile, type SetupStep } from "./tiles/setup-tile";
 import { WeatherIcon } from "./tiles/weather-icon";
@@ -34,7 +36,17 @@ import { WeatherTile, useWeather } from "./tiles/weather-tile";
 
 const DEFS = new Map(TILE_REGISTRY.map((t) => [t.id, t]));
 
-export function Dashboard({ initialLayout, setupSteps }: { initialLayout: TileState[]; setupSteps: SetupStep[] }) {
+export function Dashboard({
+  initialLayout,
+  setupSteps,
+  events,
+  tasks,
+}: {
+  initialLayout: TileState[];
+  setupSteps: SetupStep[];
+  events: EventsTileData | null;
+  tasks: TasksTileData | null;
+}) {
   const { me, family, permissions } = useFamily();
   const toast = useToast();
   const [layout, setLayout] = useState(initialLayout);
@@ -107,6 +119,8 @@ export function Dashboard({ initialLayout, setupSteps }: { initialLayout: TileSt
               )}
               {def.id === "birthdays" && <BirthdaysTile />}
               {def.id === "family" && <FamilyTile />}
+              {def.id === "events" && events && <EventsTile data={events} />}
+              {def.id === "tasks" && tasks && <TasksTile data={tasks} />}
             </div>
           ))}
         </div>

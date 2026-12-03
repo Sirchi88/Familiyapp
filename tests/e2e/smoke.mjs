@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe aus Phase 1.
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1 + 2).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -91,8 +91,8 @@ try {
   });
 
   await step("Geplante Bereiche sind gekennzeichnet (kein toter Button)", async () => {
-    await a.getByRole("button", { name: "Kalender" }).click();
-    await a.getByText("Kalender wird in Phase 2 umgesetzt.").waitFor();
+    await a.getByRole("button", { name: "Essen" }).click();
+    await a.getByText("Essen wird in Phase 3 umgesetzt.").waitFor();
   });
 
   await step("Kind ohne Konto mit Geburtstag anlegen", async () => {
@@ -149,6 +149,94 @@ try {
     await a.getByText("Rollen & Berechtigungen").waitFor();
     assert.equal(await a.getByLabel("Kind: Finanzen").inputValue(), "none");
     await shot(a, "07-einstellungen-iphone");
+  });
+
+
+  // --- Phase 2: Kalender & Haushalt -----------------------------------------
+  const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+  const createEvent = async (title) => {
+    await b.goto(`${BASE}/kalender?ansicht=woche&datum=${tomorrow}`);
+    await b.getByRole("button", { name: "Termin", exact: true }).click();
+    await b.fill("#ev-title", title);
+    await b.fill("#ev-start-date", tomorrow);
+    await b.fill("#ev-start-time", "16:00");
+    await b.fill("#ev-end-date", tomorrow);
+    await b.fill("#ev-end-time", "17:00");
+    await b.getByRole("dialog").getByRole("button", { name: /Mia/ }).first().click();
+  };
+
+  await step("Kalender: wöchentlichen Termin für Mia anlegen", async () => {
+    await createEvent("Schwimmkurs");
+    await b.selectOption("#ev-recurrence", "weekly");
+    await b.getByRole("button", { name: "Termin erstellen" }).click();
+    await b.getByText("Termin erstellt").waitFor();
+    await b.keyboard.press("Escape");
+    await b.getByText("Schwimmkurs").first().waitFor();
+    await shot(b, "09-kalender-woche-desktop");
+  });
+
+  await step("Kalender: Terminkonflikt wird erkannt", async () => {
+    await createEvent("Zahnarzt");
+    await b.getByRole("button", { name: "Termin erstellen" }).click();
+    await b.getByText("Terminkonflikt").waitFor();
+    await shot(b, "10-kalender-konflikt-desktop");
+    await b.getByRole("button", { name: "Trotzdem speichern" }).click();
+    await b.getByText("Termin erstellt").waitFor();
+  });
+
+  await step("Kalender: Folgeaufgaben werden vorgeschlagen (Zahnarzt)", async () => {
+    await b.getByText("Zahnarzt").first().click();
+    await b.getByText(/Versichertenkarte/).first().waitFor();
+    await shot(b, "11a-termin-detail-desktop");
+    await b.getByRole("button", { name: /Aufgabe.*anlegen|Aufgaben.*anlegen/ }).click();
+    await b.getByText(/Aufgaben? erstellt/).waitFor();
+    await b.keyboard.press("Escape");
+  });
+
+  await step("Kalender: Monatsansicht mit Serie", async () => {
+    await b.goto(`${BASE}/kalender?ansicht=monat&datum=${tomorrow}`);
+    assert.ok((await b.getByText("Schwimmkurs").count()) >= 3, "Serie sollte mehrfach im Monat erscheinen");
+    await shot(b, "11-kalender-monat-desktop");
+  });
+
+  await step("Haushalt: Aufgabe anlegen und abhaken", async () => {
+    await b.goto(`${BASE}/haushalt`);
+    await b.getByRole("button", { name: "Aufgabe", exact: true }).click();
+    await b.fill("#task-title", "Bad putzen");
+    await b.selectOption("#task-rec", "weekly");
+    await b.getByRole("button", { name: "Aufgabe erstellen" }).click();
+    await b.getByText("Aufgabe erstellt").waitFor();
+    await shot(b, "12-haushalt-desktop");
+    await b.getByRole("checkbox", { name: "Bad putzen erledigen" }).click();
+    await b.getByText(/Erledigt – wieder fällig/).waitFor();
+  });
+
+  await step("Haushalt: Müll-Tab mit Importhinweis", async () => {
+    await b.goto(`${BASE}/haushalt?tab=muell`);
+    await b.getByText("Keine Abfuhrtermine").waitFor();
+    await b.getByText(/Unterallgäu/).waitFor();
+  });
+
+  await step("Dashboard: Termine- und Aufgaben-Kacheln", async () => {
+    await a.goto(`${BASE}/`);
+    await a.getByText("Nächste Termine").waitFor();
+    await a.getByText("Schwimmkurs").first().waitFor();
+    await a.getByText("Aufgaben heute").waitFor();
+    await shot(a, "13-dashboard-phase2-iphone");
+  });
+
+  await step("Haushalt auf dem iPhone", async () => {
+    await a.goto(`${BASE}/haushalt?tab=raeume`);
+    await a.getByText("Küche").waitFor();
+    await shot(a, "14-haushalt-raeume-iphone");
+    await a.goto(`${BASE}/kalender?ansicht=woche&datum=${tomorrow}`);
+    await a.getByText("Schwimmkurs").filter({ visible: true }).first().waitFor();
+    await shot(a, "15-kalender-iphone");
+  });
+
+  await step("Einstellungen: Bundesland (Standard Bayern)", async () => {
+    await a.goto(`${BASE}/einstellungen`);
+    assert.equal(await a.locator("#stateCode").inputValue(), "BY");
   });
 
   await step("Dunkelmodus", async () => {

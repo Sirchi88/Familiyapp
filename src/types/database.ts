@@ -23,7 +23,135 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "dashboard_layouts": {
+            "calendar_categories": {
+                  Row: {
+                    "color": string,"created_at": string,"family_id": string,"id": string,"key": string | null,"name": string,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color": string,"created_at"?: string,"family_id": string,"id"?: string,"key"?: string | null,"name": string,"sort"?: number
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"key"?: string | null,"name"?: string,"sort"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_categories_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_event_comments": {
+                  Row: {
+                    "author_member_id": string | null,"body": string,"created_at": string,"event_id": string,"family_id": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_member_id"?: string | null,"body": string,"created_at"?: string,"event_id": string,"family_id": string,"id"?: string
+                  }
+                  Update: {
+                    "author_member_id"?: string | null,"body"?: string,"created_at"?: string,"event_id"?: string,"family_id"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_event_comments_author_member_id_fkey"
+      columns: ["author_member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_event_comments_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_event_comments_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_event_members": {
+                  Row: {
+                    "event_id": string,"family_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "event_id": string,"family_id": string,"member_id": string
+                  }
+                  Update: {
+                    "event_id"?: string,"family_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_event_members_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_event_members_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_event_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_events": {
+                  Row: {
+                    "all_day": boolean,"category_id": string | null,"color": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dropoff_member_id": string | null,"ends_at": string,"external_uid": string | null,"family_id": string,"id": string,"location": string | null,"pickup_member_id": string | null,"recurrence_date": string | null,"recurrence_exceptions": (string)[],"recurrence_parent_id": string | null,"recurrence_rule": string | null,"recurrence_until": string | null,"reminder_minutes": (number)[],"source": string,"starts_at": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at": string,"external_uid"?: string | null,"family_id": string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at": string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at"?: string,"external_uid"?: string | null,"family_id"?: string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_events_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "calendar_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_dropoff_member_id_fkey"
+      columns: ["dropoff_member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_pickup_member_id_fkey"
+      columns: ["pickup_member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_recurrence_parent_id_fkey"
+      columns: ["recurrence_parent_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dashboard_layouts": {
                   Row: {
                     "family_id": string,"tiles": NonNullable<Json>,"updated_at": string,"user_id": string
                   }
@@ -45,14 +173,14 @@ isOneToOne: false
                   ]
                 },"families": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"latitude": number | null,"locale": string,"location_name": string | null,"longitude": number | null,"name": string,"timezone": string,"updated_at": string
+                    "created_at": string,"created_by": string | null,"id": string,"latitude": number | null,"locale": string,"location_name": string | null,"longitude": number | null,"name": string,"state_code": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name": string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name": string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name"?: string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name"?: string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -169,6 +297,128 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rooms": {
+                  Row: {
+                    "created_at": string,"family_id": string,"icon": string,"id": string,"name": string,"notes": string | null,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"family_id": string,"icon"?: string,"id"?: string,"name": string,"notes"?: string | null,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"family_id"?: string,"icon"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rooms_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"task_assignments": {
+                  Row: {
+                    "family_id": string,"member_id": string,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "family_id": string,"member_id": string,"task_id": string
+                  }
+                  Update: {
+                    "family_id"?: string,"member_id"?: string,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_assignments_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_assignments_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_assignments_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"task_completions": {
+                  Row: {
+                    "completed_at": string,"due_date": string | null,"family_id": string,"id": string,"member_id": string | null,"points": number,"task_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"due_date"?: string | null,"family_id": string,"id"?: string,"member_id"?: string | null,"points"?: number,"task_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string,"due_date"?: string | null,"family_id"?: string,"id"?: string,"member_id"?: string | null,"points"?: number,"task_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_completions_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_completions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_completions_task_id_fkey"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tasks": {
+                  Row: {
+                    "completed_at": string | null,"completed_by": string | null,"created_at": string,"created_by": string | null,"description": string | null,"due_date": string | null,"family_id": string,"id": string,"kind": Database["public"]['Enums']["task_kind"],"points": number,"priority": Database["public"]['Enums']["task_priority"],"recurrence_rule": string | null,"reminder_minutes": (number)[],"room_id": string | null,"source_event_id": string | null,"status": Database["public"]['Enums']["task_status"],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string | null,"family_id": string,"id"?: string,"kind"?: Database["public"]['Enums']["task_kind"],"points"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"recurrence_rule"?: string | null,"reminder_minutes"?: (number)[],"room_id"?: string | null,"source_event_id"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"due_date"?: string | null,"family_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["task_kind"],"points"?: number,"priority"?: Database["public"]['Enums']["task_priority"],"recurrence_rule"?: string | null,"reminder_minutes"?: (number)[],"room_id"?: string | null,"source_event_id"?: string | null,"status"?: Database["public"]['Enums']["task_status"],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tasks_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "rooms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tasks_source_event_id_fkey"
+      columns: ["source_event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -177,6 +427,9 @@ isOneToOne: false
           Functions: {
             "accept_invitation":
 { Args: { "p_code": string,"p_display_name": string }; Returns: string
+                           },
+"complete_task":
+{ Args: { "p_next_due"?: string,"p_task_id": string }; Returns: undefined
                            },
 "create_family":
 { Args: { "p_color"?: string,"p_display_name": string,"p_name": string }; Returns: string
@@ -209,10 +462,16 @@ isOneToOne: false
 { Args: { "p_family_id": string }; Returns: {
               "access": Database["public"]['Enums']["access_level"],"module": Database["public"]['Enums']["app_module"]
             }[]
+                           },
+"reopen_task":
+{ Args: { "p_task_id": string }; Returns: undefined
+                           },
+"seed_family_defaults":
+{ Args: { "p_family_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver"
+            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -332,7 +591,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"]
+            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
           }
         }
 } as const

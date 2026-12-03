@@ -21,11 +21,29 @@ Funktionen: `create_family`, `accept_invitation`, `leave_family`, `module_access
 `has_module_access`, `my_permissions`, `is_family_member`, `is_family_admin`.
 Trigger `guard_family_member_changes` schützt Rollen, Kontoverknüpfungen und den letzten Admin.
 
+## Umgesetzt (Phase 2) – `supabase/migrations/20261204090000_calendar_household.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `families.state_code` | Bundesland (Standard `BY`) für Feiertage/Schulferien. |
+| `calendar_categories` | Kategorien je Familie (Familie, Arbeit, Schule, Gesundheit, Freizeit, Geburtstage, Urlaub, Müllabfuhr). |
+| `calendar_events` | Termine; Serien per `recurrence_rule` (RRULE), `recurrence_exceptions` (gelöschte Tage), Einzeländerungen als eigene Zeile mit `recurrence_parent_id` + `recurrence_date`. Ganztägig: Start 00:00 lokal, Ende exklusiv. Import-Quelle + `external_uid` (eindeutig). |
+| `calendar_event_members` | Beteiligte Personen. |
+| `calendar_event_comments` | Kommentare (Leserecht genügt, nur als man selbst). |
+| `rooms` | Räume mit Symbol und Notizen. |
+| `tasks` | Aufgaben (Art, Priorität, Status, Raum, Fälligkeit, Wiederholung, Punkte, `source_event_id` → Folgeaufgabe). |
+| `task_assignments` | Zuständige Personen. |
+| `task_completions` | Erledigungs-Historie inkl. Punkte. |
+
+Funktionen: `complete_task` (protokolliert, rückt Wiederholungen vor), `reopen_task`, `seed_family_defaults`.
+Trigger `assert_same_family` verhindert Verknüpfungen über Familiengrenzen hinweg.
+RLS: Kalender-Tabellen über Modul `calendar`, Haushalt über Modul `household`.
+
 ## Geplant
 
 | Phase | Tabellen |
 |---|---|
-| 2 | `calendar_categories`, `calendar_events` (RRULE + Ausnahmen), `calendar_event_members`, `calendar_event_comments`, `calendar_event_attachments`, `tasks`, `task_assignments`, `task_completions` (Historie), `rooms`, `household_assets`, `maintenance_records` |
+| 6 (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
 | 3 | `recipes`, `recipe_ingredients`, `recipe_steps`, `meal_plans`, `meals`, `food_preferences`, `shopping_lists`, `shopping_items`, `pantry_items`, `products` (Normalisierung Zutat ↔ Einkauf ↔ Vorrat) |
 | 4 | `financial_categories`, `budgets`, `transactions`, `recurring_expenses`, `contracts` (Kündigungsfristen), `savings_goals` |
 | 5 | `trips`, `trip_destinations`, `trip_activities`, `trip_bookings`, `outings`, `saved_places`, `packing_lists`, `packing_items` |

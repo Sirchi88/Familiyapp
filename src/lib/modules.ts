@@ -30,9 +30,9 @@ export interface NavArea {
  */
 export const NAV_AREAS: NavArea[] = [
   { key: "dashboard", label: "Übersicht", href: "/", module: "dashboard", accent: "text-accent-dashboard", accentBg: "bg-accent-dashboard", status: "available", phase: 1, primaryMobile: true },
-  { key: "calendar", label: "Kalender", href: "/kalender", module: "calendar", accent: "text-accent-calendar", accentBg: "bg-accent-calendar", status: "planned", phase: 2, primaryMobile: true },
+  { key: "calendar", label: "Kalender", href: "/kalender", module: "calendar", accent: "text-accent-calendar", accentBg: "bg-accent-calendar", status: "available", phase: 2, primaryMobile: true },
   { key: "meals", label: "Essen", href: "/essen", module: "meals", accent: "text-accent-meals", accentBg: "bg-accent-meals", status: "planned", phase: 3, primaryMobile: true },
-  { key: "household", label: "Haushalt", href: "/haushalt", module: "household", accent: "text-accent-household", accentBg: "bg-accent-household", status: "planned", phase: 2, primaryMobile: true },
+  { key: "household", label: "Haushalt", href: "/haushalt", module: "household", accent: "text-accent-household", accentBg: "bg-accent-household", status: "available", phase: 2, primaryMobile: true },
   { key: "finance", label: "Finanzen", href: "/finanzen", module: "finance", accent: "text-accent-finance", accentBg: "bg-accent-finance", status: "planned", phase: 4 },
   { key: "trips", label: "Ausflüge", href: "/ausfluege", module: "trips", accent: "text-accent-trips", accentBg: "bg-accent-trips", status: "planned", phase: 5 },
   { key: "family", label: "Familie", href: "/familie", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 1 },

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { mergeLayout } from "@/features/dashboard/layout";
 import type { SetupStep } from "@/features/dashboard/tiles/setup-tile";
+import { loadCategories, loadOccurrences } from "@/features/calendar/data";
+import { loadOpenTasks, loadRooms } from "@/features/household/data";
 import { getFamilyContext } from "@/lib/family/context";
+import { formatPlainDate, todayIn } from "@/lib/dates";
+import { addDays } from "@/lib/recurrence";
 import { hasAccess } from "@/lib/modules";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,5 +38,27 @@ export default async function DashboardPage() {
   }
   steps.push({ key: "birthdays", label: "Geburtstage eintragen", done: active.some((m) => m.birthday), href: "/familie" });
 
-  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} />;
+  // Kacheldaten nur laden, wenn das jeweilige Modul lesbar ist
+  const todayDate = todayIn(ctx.family.timezone);
+  const today = formatPlainDate(todayDate);
+  const [events, tasks] = await Promise.all([
+    hasAccess(ctx.permissions.calendar, "read")
+      ? Promise.all([loadOccurrences(ctx, todayDate, addDays(todayDate, 7)), loadCategories(ctx)]).then(([occurrences, categories]) => ({
+          today,
+          occurrences: occurrences.filter((o) => o.endDate >= today).slice(0, 40),
+          categoryColors: categories.map((c) => [c.id, c.color] as [string, string]),
+        }))
+      : null,
+    hasAccess(ctx.permissions.household, "read")
+      ? Promise.all([loadOpenTasks(ctx), loadRooms(ctx)]).then(([open, rooms]) => ({
+          today,
+          tasks: open
+            .filter((t) => t.due_date !== null && t.due_date <= today)
+            .sort((a, b) => a.due_date!.localeCompare(b.due_date!)),
+          rooms: rooms.map((r) => [r.id, r.name] as [string, string]),
+        }))
+      : null,
+  ]);
+
+  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} />;
 }

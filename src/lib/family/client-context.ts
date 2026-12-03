@@ -20,6 +20,7 @@ export function toClientContext(ctx: FamilyContext): ClientFamilyContext {
       id: ctx.family.id,
       name: ctx.family.name,
       timezone: ctx.family.timezone,
+      stateCode: ctx.family.state_code,
       locationName: ctx.family.location_name,
       latitude: ctx.family.latitude,
       longitude: ctx.family.longitude,

@@ -1,3 +1,4 @@
+import { STATES, type StateCode } from "@/lib/holidays";
 import { z } from "zod";
 
 const roles = ["admin", "parent", "child", "caregiver"] as const;
@@ -40,6 +41,7 @@ export const memberSchema = z.object({
 export const familySettingsSchema = z.object({
   name: z.string().trim().min(1, "Bitte einen Familiennamen eingeben.").max(80),
   timezone: z.string().min(1).max(64),
+  stateCode: z.enum(Object.keys(STATES) as [StateCode, ...StateCode[]], "Bitte ein Bundesland wählen."),
 });
 
 export const locationSchema = z.object({
