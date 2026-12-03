@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   FAMILY HUB – Designsystem
+   Semantische Tokens (hell/dunkel), Bereichs-Akzentfarben, Radien, Schatten.
+   Komponenten verwenden ausschließlich diese Tokens.
+   ============================================================================= */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Flächen */
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #f1f1ee;
+  --surface-3: #e8e8e4;
+  --border: #e4e4df;
+  --border-strong: #d3d3cd;
+
+  /* Text */
+  --fg: #17181a;
+  --fg-muted: #61646b;
+  --fg-subtle: #8b8e94;
+
+  /* Marke */
+  --primary: #1f2937;
+  --primary-fg: #ffffff;
+  --ring: #3b82f6;
+
+  /* Status */
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* Bereichs-Akzente */
+  --accent-dashboard: #475569;
+  --accent-calendar: #2f6fed;
+  --accent-meals: #ea7a1c;
+  --accent-household: #0f9f9a;
+  --accent-finance: #16a34a;
+  --accent-trips: #7c4dde;
+  --accent-family: #e0457b;
+  --accent-ai: #8b5cf6;
+  --accent-documents: #64748b;
+
+  --shadow-card: 0 1px 2px rgb(16 18 22 / 0.04), 0 2px 8px rgb(16 18 22 / 0.04);
+  --shadow-pop: 0 10px 30px rgb(16 18 22 / 0.12), 0 2px 6px rgb(16 18 22 / 0.06);
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0d0e10;
+  --surface: #16171a;
+  --surface-2: #1d1e22;
+  --surface-3: #26282d;
+  --border: #26282d;
+  --border-strong: #34363c;
+
+  --fg: #f2f2f3;
+  --fg-muted: #a1a3a9;
+  --fg-subtle: #74767d;
+
+  --primary: #f2f2f3;
+  --primary-fg: #121315;
+  --ring: #60a5fa;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
+
+  --accent-dashboard: #94a3b8;
+  --accent-calendar: #5b8ff9;
+  --accent-meals: #f59342;
+  --accent-household: #2dc4be;
+  --accent-finance: #34c76f;
+  --accent-trips: #9d7cf0;
+  --accent-family: #f0699a;
+  --accent-ai: #a78bfa;
+  --accent-documents: #94a3b8;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --color-accent-dashboard: var(--accent-dashboard);
+  --color-accent-calendar: var(--accent-calendar);
+  --color-accent-meals: var(--accent-meals);
+  --color-accent-household: var(--accent-household);
+  --color-accent-finance: var(--accent-finance);
+  --color-accent-trips: var(--accent-trips);
+  --color-accent-family: var(--accent-family);
+  --color-accent-ai: var(--accent-ai);
+  --color-accent-documents: var(--accent-documents);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-slide-up: slide-up 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-scale-in: scale-in 160ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    overscroll-behavior-y: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--ring) 25%, transparent);
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
