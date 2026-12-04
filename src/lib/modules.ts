@@ -36,6 +36,8 @@ export const NAV_AREAS: NavArea[] = [
   { key: "household", label: "Haushalt", href: "/haushalt", module: "household", accent: "text-accent-household", accentBg: "bg-accent-household", status: "available", phase: 2 },
   { key: "finance", label: "Finanzen", href: "/finanzen", module: "finance", accent: "text-accent-finance", accentBg: "bg-accent-finance", status: "available", phase: 4 },
   { key: "trips", label: "Ausflüge", href: "/ausfluege", module: "trips", accent: "text-accent-trips", accentBg: "bg-accent-trips", status: "available", phase: 5 },
+  { key: "documents", label: "Dokumente", href: "/dokumente", module: "documents", accent: "text-accent-documents", accentBg: "bg-accent-documents", status: "available", phase: 6 },
+  { key: "contacts", label: "Kontakte", href: "/kontakte", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 6 },
   { key: "family", label: "Familie", href: "/familie", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 1 },
   { key: "ai", label: "Assistent", href: "/assistent", module: "ai", accent: "text-accent-ai", accentBg: "bg-accent-ai", status: "planned", phase: 7 },
 ];

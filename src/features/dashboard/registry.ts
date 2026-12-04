@@ -10,7 +10,8 @@ export type TileId =
   | "meals"
   | "shopping"
   | "budget"
-  | "activities";
+  | "activities"
+  | "reminders";
 
 export interface TileDefinition {
   id: TileId;
@@ -41,6 +42,7 @@ export const TILE_REGISTRY: TileDefinition[] = [
   { id: "shopping", title: "Einkauf", description: "Status der Einkaufsliste", module: "shopping", phase: 3, available: true, defaultVisible: true, span: 1 },
   { id: "budget", title: "Monatsbudget", description: "Ausgaben und verfügbares Budget", module: "finance", phase: 4, available: true, defaultVisible: true, span: 1 },
   { id: "activities", title: "Familienaktivitäten", description: "Geplante Ausflüge und Ereignisse", module: "trips", phase: 5, available: true, defaultVisible: true, span: 2 },
+  { id: "reminders", title: "Fristen & Erinnerungen", description: "Fällige Rechnungen, Impftermine und ablaufende Dokumente", module: "documents", phase: 6, available: true, defaultVisible: true, span: 1 },
 ];
 
 export const TILE_IDS = TILE_REGISTRY.map((t) => t.id);

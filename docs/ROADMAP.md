@@ -15,7 +15,7 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Designsystem, Hell/Dunkel, Navigation (iPhone + Desktop) | ✅ | |
 | Dashboard: Begrüßung, Datum, Wetter, Geburtstage, Familie, Einrichtung | ✅ | Kacheln sortier- und ausblendbar, je Person gespeichert |
 | Wetter (Open-Meteo) inkl. Ortssuche | ✅ | Kein Schlüssel nötig; in der Entwicklungs-Sandbox war die API gesperrt, Parsing per Fixture getestet |
-| Benachrichtigungen im Kopfbereich | ⏳ | Mit Erinnerungen in Phase 6 |
+| Benachrichtigungen im Kopfbereich | ⏳ | Erinnerungen stehen auf dem Dashboard; Push in Phase 8 |
 | Tages-/Wochenübersicht im Dashboard | ✅ | Kacheln „Nächste Termine“ und „Aufgaben heute“ (Phase 2) |
 
 ## Phase 2 – Kalender, Aufgaben, Haushalt ✅
@@ -90,17 +90,32 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Karte mit Entfernungen/Fahrzeiten, Ortssuche | ⏳ 🔌 | Laut Rückmeldung nicht gewünscht (Variante „nur Link zu Google Maps“) |
 | Mehrtägige Urlaube (Unterkunft, Buchungen, Reisebudget) | ⏳ | Schwerpunkt aktuell Tagesausflüge |
 
-## Phase 6 – Dokumente, Organisation, Erinnerungen, Familiengedächtnis ⏳
+## Phase 6 – Dokumente, Kontakte, Erinnerungen ✅
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Dokumentenablage: Verträge, Impfpässe, Rechnungen (+ Versicherung, Arzt, Ausweis, Schule, Garantie) | ✅ | PDF oder Foto bis 20 MB, privater Speicher, nur über 60-Sekunden-Links abrufbar |
+| Fälligkeiten: Rechnung zahlbar bis, nächste Impfung, Ausweis läuft ab, Garantie endet | ✅ | Erinnerung 14 Tage vorher (Ausweise 90 Tage) |
+| Rechnung → Haushaltsbuch (Prozess E) | ✅ | Bucht die Ausgabe und markiert die Rechnung als bezahlt |
+| Vertrag ↔ Fixkosten verknüpfen | ✅ | Kündigungsfristen bleiben unter Finanzen → Fixkosten |
+| Freigabe einzelner Dokumente/Kontakte für Betreuungspersonen | ✅ | Kinder sehen keine Dokumente; Betreuung nur Freigegebenes (auch auf Speicherebene) |
+| Zentrale Kontakte (Ärzte, Kita, Familie, Babysitter …) mit Anruf-/Mail-/Maps-Links | ✅ | Notrufnummern fest hinterlegt (112, 110, 116117, Giftnotruf München) |
+| Dashboard-Kachel „Fristen & Erinnerungen“ | ✅ | |
+| Familiengedächtnis / Fototagebuch | ⏳ | Laut Rückmeldung nicht gewünscht |
+| Belohnungen & Punkte einlösen | ⏳ | Laut Rückmeldung später |
+| Anhänge an Terminen, Geräte/Wartungen, Profilfotos | ⏳ | Storage ist jetzt vorhanden; bei Bedarf nachrüstbar |
+| Dokumentenerkennung (Text aus PDF/Foto lesen) | ⏳ 🔌 | Phase 7 mit KI |
+
 ## Phase 7 – KI-Assistent, Sprache, Dokumentenerkennung, Automatisierungen ⏳ 🔌 (`ANTHROPIC_API_KEY`)
 ## Phase 8 – Google-Kalender, PWA, Push, Wanddisplay, Smart Home ⏳ 🔌 (Google OAuth, VAPID)
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 5 |
+| Prüfung | Befehl | Stand Phase 6 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 139 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 139 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 46 Schritte |
+| Unit-Tests | `npm test` | ✅ 155 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 165 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 51 Schritte |
 | Produktions-Build | `npm run build` | ✅ |

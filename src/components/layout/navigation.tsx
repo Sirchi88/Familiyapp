@@ -17,8 +17,9 @@ import { useFamily } from "./family-provider";
 import { NAV_ICONS } from "./nav-icons";
 
 function useVisibleAreas() {
-  const { permissions } = useFamily();
-  return NAV_AREAS.filter((a) => hasAccess(permissions[a.module], "read"));
+  const { permissions, me } = useFamily();
+  // Betreuungspersonen sehen freigegebene Dokumente, auch ohne Modulrecht
+  return NAV_AREAS.filter((a) => hasAccess(permissions[a.module], "read") || (a.key === "documents" && me.role === "caregiver"));
 }
 
 function isActive(pathname: string, href: string) {

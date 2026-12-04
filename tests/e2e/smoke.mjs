@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1–5).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–6).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -523,6 +523,81 @@ try {
     await b.getByText("Ausflug: Radtour zum Weiher").waitFor();
   });
 
+  // ---------------------------------------------------------------------------
+  // Phase 6: Dokumente & Kontakte
+  // ---------------------------------------------------------------------------
+  const pdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+
+  await step("Dokumente: Impfpass als PDF ablegen (privater Speicher)", async () => {
+    await b.goto(`${BASE}/dokumente`);
+    await b.getByText("Noch keine Dokumente").waitFor();
+    await b.getByRole("button", { name: /Impfpass/ }).click();
+    await b.getByLabel("Datei auswählen").setInputFiles({ name: "evil.html", mimeType: "text/html", buffer: Buffer.from("<script>") });
+    await b.getByRole("alert").getByText("Bitte ein PDF oder Foto (JPG, PNG, HEIC, WebP) wählen.").waitFor();
+    await b.getByLabel("Datei auswählen").setInputFiles({ name: "Impfpass Mia.pdf", mimeType: "application/pdf", buffer: pdf });
+    await b.getByText("Impfpass Mia.pdf").waitFor();
+    assert.equal(await b.inputValue("#doc-title"), "Impfpass Mia");
+    await b.fill("#doc-due", berlin(10));
+    await b.fill("#doc-due-note", "Auffrischung laut Kinderarzt");
+    await b.getByRole("button", { name: "Ablegen" }).click();
+    await b.getByText("„Impfpass Mia“ abgelegt").waitFor();
+    await b.getByText("in 10 Tagen").first().waitFor();
+  });
+
+  await step("Dokumente: Datei nur über kurzlebigen Link herunterladen", async () => {
+    await b.getByRole("button", { name: /^Impfpass Mia/ }).first().click();
+    const [download] = await Promise.all([b.waitForEvent("download"), b.getByRole("button", { name: "Herunterladen" }).click()]);
+    assert.match(download.url(), /\/storage\/v1\/object\/sign\/documents\//);
+    const file = await download.path();
+    const { readFile } = await import("node:fs/promises");
+    assert.equal((await readFile(file)).subarray(0, 5).toString(), "%PDF-");
+    // Öffentlicher Zugriff ohne Signatur ist nicht möglich
+    const publicUrl = download.url().replace("/object/sign/", "/object/public/").split("?")[0];
+    const res = await fetch(publicUrl);
+    assert.ok(res.status >= 400, `öffentlicher Abruf muss scheitern (Status ${res.status})`);
+    await b.keyboard.press("Escape");
+  });
+
+  await step("Dokumente: Rechnung mit Fälligkeit, ins Haushaltsbuch buchen", async () => {
+    await b.getByRole("button", { name: "Dokument", exact: true }).click();
+    await b.selectOption("#doc-kind", "invoice");
+    await b.fill("#doc-title", "Rechnung Kinderwagen");
+    await b.fill("#doc-issuer", "Babymarkt");
+    await b.fill("#doc-amount", "249,99");
+    await b.fill("#doc-due", berlin(-2));
+    await b.getByRole("button", { name: "Ablegen" }).click();
+    await b.getByText("„Rechnung Kinderwagen“ abgelegt").waitFor();
+    await b.getByText("seit 2 Tagen überfällig").first().waitFor();
+    await shot(b, "34-dokumente-desktop");
+    await b.getByRole("button", { name: /^Rechnung Kinderwagen/ }).first().click();
+    await b.getByText("249,99 € · offen").waitFor();
+    await b.getByRole("button", { name: "Buchen" }).click();
+    await b.getByText("249,99 € gebucht und als bezahlt markiert").waitFor();
+    await b.getByRole("dialog").waitFor({ state: "detached" });
+    assert.equal(await b.getByText("seit 2 Tagen überfällig").count(), 0);
+    await b.getByRole("button", { name: /^Rechnung Kinderwagen/ }).first().click();
+    await b.getByText("249,99 € · bezahlt").waitFor();
+    await b.getByText("Im Haushaltsbuch gebucht.").waitFor();
+    await b.keyboard.press("Escape");
+  });
+
+  await step("Kontakte: Kinderarzt mit Anruf-Link", async () => {
+    await b.goto(`${BASE}/kontakte`);
+    await b.getByText("Noch keine Kontakte").waitFor();
+    assert.equal(await b.getByRole("link", { name: /Notruf/ }).first().getAttribute("href"), "tel:112");
+    await b.getByRole("button", { name: "Ersten Kontakt anlegen" }).click();
+    await b.fill("#contact-name", "Dr. Huber");
+    await b.getByRole("button", { name: "Kontakt speichern" }).click();
+    await b.getByRole("alert").getByText("Bitte mindestens Telefon, Handy, E-Mail oder Adresse angeben.").waitFor();
+    await b.fill("#contact-role", "Kinderarzt");
+    await b.fill("#contact-phone", "08261 / 12 34");
+    await b.getByRole("switch", { name: "Wichtig", exact: true }).click();
+    await b.getByRole("button", { name: "Kontakt speichern" }).click();
+    await b.getByText("Dr. Huber gespeichert").waitFor();
+    assert.equal(await b.getByRole("link", { name: "Dr. Huber anrufen: 08261 / 12 34" }).getAttribute("href"), "tel:082611234");
+    await shot(b, "35-kontakte-desktop");
+  });
+
   await step("Ausflüge auf dem iPhone + Dashboard-Kachel", async () => {
     await a.goto(`${BASE}/ausfluege`);
     await a.getByText("Wildpark Testwald").first().waitFor();
@@ -563,6 +638,19 @@ try {
     await a.goto(`${BASE}/finanzen?tab=fixkosten`);
     await a.getByText("Kita-Gebühr").waitFor();
     await shot(a, "29-fixkosten-iphone");
+  });
+
+  await step("Dokumente, Kontakte und Fristen-Kachel auf dem iPhone", async () => {
+    await a.goto(`${BASE}/`);
+    await a.getByText("Fristen & Erinnerungen").first().waitFor();
+    await a.getByText("in 10 Tagen").first().waitFor();
+    await shot(a, "36-dashboard-fristen-iphone");
+    await a.goto(`${BASE}/dokumente`);
+    await a.getByText("Impfpass Mia").first().waitFor();
+    await shot(a, "37-dokumente-iphone");
+    await a.goto(`${BASE}/kontakte`);
+    await a.getByText("Dr. Huber").waitFor();
+    await shot(a, "38-kontakte-iphone");
   });
 
   await step("Dunkelmodus", async () => {

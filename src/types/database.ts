@@ -177,6 +177,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contacts": {
+                  Row: {
+                    "address": string | null,"created_at": string,"email": string | null,"family_id": string,"favorite": boolean,"id": string,"kind": string,"member_id": string | null,"mobile": string | null,"name": string,"notes": string | null,"phone": string | null,"role_note": string | null,"share_with_caregivers": boolean,"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"created_at"?: string,"email"?: string | null,"family_id": string,"favorite"?: boolean,"id"?: string,"kind"?: string,"member_id"?: string | null,"mobile"?: string | null,"name": string,"notes"?: string | null,"phone"?: string | null,"role_note"?: string | null,"share_with_caregivers"?: boolean,"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"created_at"?: string,"email"?: string | null,"family_id"?: string,"favorite"?: boolean,"id"?: string,"kind"?: string,"member_id"?: string | null,"mobile"?: string | null,"name"?: string,"notes"?: string | null,"phone"?: string | null,"role_note"?: string | null,"share_with_caregivers"?: boolean,"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contacts_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contacts_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"dashboard_layouts": {
                   Row: {
                     "family_id": string,"tiles": NonNullable<Json>,"updated_at": string,"user_id": string
@@ -194,6 +220,44 @@ isOneToOne: false
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"documents": {
+                  Row: {
+                    "amount": number | null,"created_at": string,"created_by": string | null,"document_date": string | null,"due_date": string | null,"due_note": string | null,"family_id": string,"file_name": string | null,"file_path": string | null,"file_size": number | null,"file_type": string | null,"id": string,"issuer": string | null,"kind": string,"member_id": string | null,"notes": string | null,"paid": boolean,"recurring_id": string | null,"share_with_caregivers": boolean,"title": string,"transaction_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"document_date"?: string | null,"due_date"?: string | null,"due_note"?: string | null,"family_id": string,"file_name"?: string | null,"file_path"?: string | null,"file_size"?: number | null,"file_type"?: string | null,"id"?: string,"issuer"?: string | null,"kind"?: string,"member_id"?: string | null,"notes"?: string | null,"paid"?: boolean,"recurring_id"?: string | null,"share_with_caregivers"?: boolean,"title": string,"transaction_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number | null,"created_at"?: string,"created_by"?: string | null,"document_date"?: string | null,"due_date"?: string | null,"due_note"?: string | null,"family_id"?: string,"file_name"?: string | null,"file_path"?: string | null,"file_size"?: number | null,"file_type"?: string | null,"id"?: string,"issuer"?: string | null,"kind"?: string,"member_id"?: string | null,"notes"?: string | null,"paid"?: boolean,"recurring_id"?: string | null,"share_with_caregivers"?: boolean,"title"?: string,"transaction_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "documents_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_recurring_id_fkey"
+      columns: ["recurring_id"]
+isOneToOne: false
+      referencedRelation: "recurring_payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
       referencedColumns: ["id"]
     }
                   ]
@@ -936,7 +1000,16 @@ isOneToOne: false
 "has_module_access":
 { Args: { "p_family_id": string,"p_min": Database["public"]['Enums']["access_level"],"p_module": Database["public"]['Enums']["app_module"] }; Returns: boolean
                            },
+"is_contact_kind":
+{ Args: { "p": string }; Returns: boolean
+                           },
+"is_document_kind":
+{ Args: { "p": string }; Returns: boolean
+                           },
 "is_family_admin":
+{ Args: { "p_family_id": string }; Returns: boolean
+                           },
+"is_family_caregiver":
 { Args: { "p_family_id": string }; Returns: boolean
                            },
 "is_family_member":
@@ -976,6 +1049,9 @@ isOneToOne: false
                            },
 "seed_packing_defaults":
 { Args: { "p_family_id": string }; Returns: undefined
+                           },
+"storage_family_id":
+{ Args: { "p_name": string }; Returns: string
                            }
           }
           Enums: {

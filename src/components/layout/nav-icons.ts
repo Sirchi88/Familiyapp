@@ -1,5 +1,7 @@
 import {
+  BookUser,
   CalendarDays,
+  FileText,
   Home,
   Map,
   ShoppingCart,
@@ -19,6 +21,8 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   household: SprayCan,
   finance: Wallet,
   trips: Map,
+  documents: FileText,
+  contacts: BookUser,
   family: UsersRound,
   ai: Sparkles,
 };

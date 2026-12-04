@@ -81,13 +81,27 @@ Funktion `apply_packing_template` übernimmt eine Vorlage ohne Duplikate.
 Trigger `assert_same_family_outings` verhindert familienübergreifende Verknüpfungen (Ort, Termin, Buchung, Teilnehmende).
 RLS: alles über Modul `trips` (Kinder lesend, Betreuung standardmäßig ohne Zugriff).
 
+## Umgesetzt (Phase 6) – `supabase/migrations/20261208090000_documents_contacts.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `documents` | Dokumente (Art, Person, Aussteller, Datum, Fälligkeit, Betrag/bezahlt, Verweis auf Fixkosten und Buchung, Freigabe für Betreuung, Dateimetadaten). |
+| `contacts` | Wichtige Kontakte (Art, Funktion, Telefon/Handy/E-Mail/Adresse/Webseite, Person, wichtig, Freigabe für Betreuung). |
+| Storage-Bucket `documents` | Privat, max. 20 MB, nur PDF/JPG/PNG/WebP/HEIC; Pfad `<family_id>/<uuid>/<datei>`. |
+
+Constraint `documents_file_in_family`: Dateipfad muss im Ordner der eigenen Familie liegen.
+Trigger `assert_same_family_documents` verhindert familienübergreifende Verknüpfungen.
+RLS: Dokumente über Modul `documents` (Kinder und Betreuung standardmäßig ohne Zugriff), Betreuung zusätzlich
+lesend für `share_with_caregivers`. Kontakte lesen mit Modul `family` (Betreuung nur freigegebene), ändern mit
+Schreibrecht `family`. Storage-Policies spiegeln dieselben Regeln (`storage_family_id`, `is_family_caregiver`).
+
 ## Geplant
 
 | Phase | Tabellen |
 |---|---|
-| 6 (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
+| später (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
 | später | `trips`, `trip_bookings` (mehrtägige Urlaube) |
-| 6 | `documents` (Storage-Bucket, privat, signierte URLs), `contacts`, `family_notes`, `memories`, `photos`, `notifications`, `reminders`, `challenges`, `rewards`, `reward_redemptions`, `points_ledger` |
+| später | `challenges`, `rewards`, `reward_redemptions`, `points_ledger` (Belohnungen), `notifications` |
 | 7 | `ai_conversations`, `ai_messages`, `ai_action_logs` |
 | 8 | `calendar_integrations` (OAuth-Tokens verschlüsselt, nur serverseitig), `push_subscriptions`, `display_devices` (Wanddisplay-Token) |
 
@@ -98,3 +112,4 @@ RLS: alles über Modul `trips` (Kinder lesend, Betreuung standardmäßig ohne Zu
 - `tasks.source_event_id → calendar_events` → Prozess B (Folgeaufgaben).
 - `outings.calendar_event_id`, `outings.transaction_id`, `packing_items.outing_id` → Prozesse C/D.
 - `transactions.category_id`, `budgets`, `recurring_payments`, `transactions.store_id` (Einkauf → Ausgabe) → Prozess E.
+- `documents.transaction_id` (Rechnung → Ausgabe), `documents.recurring_id` (Vertrag ↔ Fixkosten).

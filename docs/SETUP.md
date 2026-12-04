@@ -37,7 +37,10 @@ Nach Schemaänderungen: neue Datei in `supabase/migrations/`, dann `npm run db:r
 3. Auth → URL Configuration: Site URL = Produktions-URL, Redirect URL `https://<domain>/auth/callback`.
 4. Umgebungsvariablen beim Hoster: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
    `NEXT_PUBLIC_SITE_URL`.
-5. Für echten E-Mail-Versand einen SMTP-Dienst in Supabase hinterlegen.
+5. Dokumenten-Speicher: Der private Storage-Bucket `documents` wird von der Migration
+   `20261208090000_documents_contacts.sql` angelegt – nichts von Hand einrichten.
+   Im kostenlosen Supabase-Plan steht 1 GB Dateispeicher zur Verfügung.
+6. Für echten E-Mail-Versand einen SMTP-Dienst in Supabase hinterlegen.
 
 Secrets (KI, Google, Push) gehören ausschließlich in serverseitige Variablen ohne `NEXT_PUBLIC_`.
 

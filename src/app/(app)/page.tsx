@@ -8,6 +8,8 @@ import { loadMealPlan } from "@/features/meals/data";
 import { loadPantry, loadShoppingItems } from "@/features/shopping/data";
 import { expiryStatus, isLow } from "@/features/shopping/pantry-status";
 import { loadBudgetSummary } from "@/features/finance/data";
+import { loadDocuments } from "@/features/documents/data";
+import { dueStatus } from "@/features/documents/kinds";
 import { loadHomeForecast, loadOutings, loadPlaces } from "@/features/outings/data";
 import { PLACE_CATEGORY_EMOJI } from "@/features/outings/places";
 import { weatherHint } from "@/features/outings/weather-advice";
@@ -50,7 +52,7 @@ export default async function DashboardPage() {
   const todayDate = todayIn(ctx.family.timezone);
   const today = formatPlainDate(todayDate);
   const month = today.slice(0, 7);
-  const [events, tasks, meals, shopping, budget, activities] = await Promise.all([
+  const [events, tasks, meals, shopping, budget, activities, reminders] = await Promise.all([
     hasAccess(ctx.permissions.calendar, "read")
       ? Promise.all([loadOccurrences(ctx, todayDate, addDays(todayDate, 7)), loadCategories(ctx)]).then(([occurrences, categories]) => ({
           today,
@@ -117,7 +119,17 @@ export default async function DashboardPage() {
           };
         })
       : null,
+    hasAccess(ctx.permissions.documents, "read")
+      ? loadDocuments(ctx).then((docs) => ({
+          total: docs.length,
+          due: docs
+            .map((d) => ({ d, s: dueStatus(d, today) }))
+            .filter((x): x is { d: typeof x.d; s: NonNullable<typeof x.s> } => x.s !== null && x.s.level !== "later")
+            .sort((a, b) => a.s.days - b.s.days)
+            .map(({ d, s }) => ({ id: d.id, title: d.title, kind: d.kind, days: s.days, level: s.level, note: d.dueNote, amount: d.kind === "invoice" ? d.amount : null })),
+        }))
+      : null,
   ]);
 
-  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} budget={budget} activities={activities} />;
+  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} budget={budget} activities={activities} reminders={reminders} />;
 }
