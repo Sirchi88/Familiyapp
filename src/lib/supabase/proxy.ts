@@ -4,6 +4,8 @@ import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
 const PUBLIC_PATHS = ["/login", "/registrieren", "/auth", "/passwort-vergessen", "/offline"];
+// Per geheimem Token bzw. CRON_SECRET geschützt – ohne Anmeldung erreichbar
+const TOKEN_PATHS = ["/api/feed", "/wand", "/api/cron"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -15,6 +17,10 @@ function isPublic(pathname: string) {
  * erfolgt zusätzlich serverseitig und per Row Level Security.
  */
 export async function updateSession(request: NextRequest) {
+  if (TOKEN_PATHS.some((p) => request.nextUrl.pathname.startsWith(`${p}/`))) {
+    // Keine Session nötig; Cookies werden nicht angefasst
+    return NextResponse.next({ request });
+  }
   let response = NextResponse.next({ request });
   const { url, key } = getSupabaseEnv();
 

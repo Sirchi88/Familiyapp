@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CalendarPlus, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,10 @@ import { EventDetail } from "./event-detail";
 import { EventRow, occurrenceColor } from "./event-chip";
 import { EventForm, type EventFormValues } from "./event-form";
 import { IcalImport } from "./ical-import";
+import { syncDueSubscriptions } from "@/features/connections/actions";
+
+// Verbundene Kalender (Google & Co.) höchstens einmal pro Seitenaufruf prüfen
+let subscriptionCheckDone = false;
 import { MonthView } from "./month-view";
 import { occurrencesOnDay, type EventRecord, type Occurrence } from "./occurrences";
 import { TimeGrid } from "./time-grid";
@@ -60,6 +64,13 @@ export function CalendarPage({
   const pathname = usePathname();
   const { members, permissions } = useFamily();
   const canWrite = hasAccess(permissions.calendar, "write");
+  useEffect(() => {
+    if (!canWrite || subscriptionCheckDone) return;
+    subscriptionCheckDone = true;
+    syncDueSubscriptions()
+      .then((r) => r.synced > 0 && router.refresh())
+      .catch(() => {});
+  }, [canWrite, router]);
   const [filter, setFilter] = useState<string[]>([]);
   const [sheet, setSheet] = useState<SheetState>(null);
   const current = parsePlainDate(date);

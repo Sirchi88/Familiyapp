@@ -22,6 +22,9 @@ npm run typecheck && npm run lint && npm test
 npm run test:db                     # pgTAP gegen die lokale Datenbank
 npm run build
 # App mit der KI-Test-Attrappe starten (keine echten KI-Anfragen, keine Kosten)
+# Für die Mitteilungs-Schritte zusätzlich Test-VAPID-Schlüssel (auch beim Build), CRON_SECRET und den
+# lokalen Secret Key (`npx supabase status`) setzen:
+# NEXT_PUBLIC_VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… CRON_SECRET=e2e-cron-secret-0123456789 SUPABASE_SECRET_KEY=…
 ANTHROPIC_API_KEY=sk-ant-test-e2e ANTHROPIC_BASE_URL=http://127.0.0.1:4010 npm start &
 npm run test:e2e                    # Playwright; startet die Attrappe auf Port 4010 selbst
 ```
@@ -61,6 +64,36 @@ Modell: Claude Opus 5.5 (`claude-opus-5-5`), mit automatischem Ausweichen auf ei
 falls eine Anfrage abgelehnt wird. Kostenschutz: Tageslimit je Familie (Standard 60 Fragen,
 änderbar unter Einstellungen → Familie; 0 schaltet den Assistenten ab).
 
+### Push-Mitteilungen einrichten (🔌 Web Push)
+
+1. Schlüsselpaar erzeugen (einmalig, am eigenen Rechner): `npx web-push generate-vapid-keys`
+2. Beim Hoster eintragen:
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = Public Key (darf öffentlich sein)
+   - `VAPID_PRIVATE_KEY` = Private Key (**geheim**, ohne `NEXT_PUBLIC_`)
+   - `SUPABASE_SECRET_KEY` = Supabase → Project Settings → API Keys → *Secret key* (**geheim**)
+   - `CRON_SECRET` = lange Zufallszeichenfolge, z. B. `openssl rand -hex 32` (**geheim**)
+3. Neu deployen (der öffentliche Schlüssel wird beim Build eingebaut).
+4. Zeitgeber einrichten, der **alle 15 Minuten** `https://<domain>/api/cron/notifications` aufruft,
+   mit Kopfzeile `Authorization: Bearer <CRON_SECRET>`. Kostenlos z. B. mit **cron-job.org**
+   (Job anlegen → URL → Erweitert → Header hinzufügen). Vercel-Cron im kostenlosen Plan läuft nur
+   täglich und reicht deshalb nicht.
+5. In der App: Einstellungen → Mitteilungen → „Aktivieren“ und „Test senden“.
+   iPhone/iPad: Die App zuerst über Safari → Teilen → „Zum Home-Bildschirm“ hinzufügen und von dort öffnen.
+
+Ohne diese Variablen zeigt die App einen Hinweis; die Auswahl in den Einstellungen wird trotzdem gespeichert.
+
+### Google Kalender, Kalender-Feed, Wanddisplay, Alexa
+
+Alles unter **Einstellungen → Verbindungen**, standardmäßig ausgeschaltet, keine zusätzlichen Schlüssel nötig:
+
+- **Google Kalender einbinden:** In Google Kalender → Einstellungen des Kalenders → „Privatadresse im
+  iCal-Format“ kopieren und einfügen. Die Adresse wird nur serverseitig genutzt.
+- **Familienkalender in Google/Apple:** „Feed-Adresse erstellen“, in Google unter „Weitere Kalender → Per URL“
+  hinzufügen. Der Link wird nur einmal angezeigt und kann jederzeit widerrufen werden.
+- **Wanddisplay:** „Display-Link erstellen“ und auf dem Tablet öffnen (Fire: Silk-Browser oder Fully Kiosk
+  Browser; iPad: Safari → „Zum Home-Bildschirm“, Automatische Sperre „Nie“, optional Geführter Zugriff).
+- **Alexa:** Feed-Adresse in Google hinzufügen, dann Alexa-App → Einstellungen → Kalender → Google verbinden.
+
 ## Müllkalender (z. B. Landkreis Unterallgäu)
 
 Die App erfindet keine Abfuhrtermine. Den Abfuhrkalender für eure Straße auf der Website der
@@ -76,6 +109,9 @@ Kategorie „Müllabfuhr“. Ein erneuter Import aktualisiert die Termine ohne D
 | Open-Meteo | Wetter, Ortssuche | keine (nicht-kommerziell); kommerziell: API-Plan | aktiv |
 | OpenHolidays API | Schulferien je Bundesland | keine | aktiv |
 | iCal-Abos (z. B. Abfallwirtschaft) | Termine importieren | keine (nur https) | aktiv |
+| Google Kalender (geheime iCal-Adresse) | Termine einbinden | keine; Adresse wird nur serverseitig gespeichert | optional, standardmäßig aus |
+| Web Push (Browser-Push-Dienste) | Mitteilungen | VAPID-Schlüssel, `CRON_SECRET`, `SUPABASE_SECRET_KEY` | optional 🔌 |
+| Zeitgeber (z. B. cron-job.org) | Mitteilungsdienst alle 15 Min. aufrufen | `CRON_SECRET` als Kopfzeile | optional 🔌 |
 | Rezeptseiten (z. B. Chefkoch) | Rezept-Import per Link | keine; nur öffentliche https-Adressen, DNS-Prüfung gegen interne Ziele | aktiv |
 | CSV-Datei aus dem Online-Banking | Optionaler Umsatzimport | keine; Datei wird im Browser gelesen, es gibt keine Bankverbindung | optional |
 | Google Maps (nur Links) | Ort anzeigen, Route starten | keine – es wird nur ein Link geöffnet, keine API | aktiv |

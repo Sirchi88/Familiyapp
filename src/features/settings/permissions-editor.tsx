@@ -74,7 +74,7 @@ export function PermissionsEditor({ matrix, overrides }: { matrix: RoleMatrix; o
         <p className="mb-3 text-sm text-fg-muted">
           Legt fest, was jede Rolle standardmäßig sehen und bearbeiten darf. Administratoren haben immer vollen Zugriff.
         </p>
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div className="-mx-4 overflow-x-auto px-4 [contain:inline-size] sm:mx-0 sm:px-0">
           <table className="w-full min-w-[520px] border-separate border-spacing-0 text-sm">
             <thead>
               <tr>

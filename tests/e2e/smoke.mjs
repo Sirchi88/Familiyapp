@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1–7).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–8).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -18,6 +18,8 @@ const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${
 
 // KI-Attrappe: App mit ANTHROPIC_BASE_URL=http://127.0.0.1:4010 und ANTHROPIC_API_KEY=$E2E_AI_KEY starten
 const AI_KEY = process.env.E2E_AI_KEY ?? "sk-ant-test-e2e";
+// Mitteilungsdienst: App mit CRON_SECRET=$E2E_CRON_SECRET starten (siehe SETUP.md)
+const CRON_SECRET = process.env.E2E_CRON_SECRET ?? "e2e-cron-secret-0123456789";
 const aiMock = await startMockAnthropic(4010);
 const browser = await chromium.launch();
 const results = [];
@@ -745,6 +747,127 @@ try {
     await a.getByRole("button", { name: "Was steht morgen an?" }).click();
     await a.getByText(/Morgen steht an:/).waitFor();
     await shot(a, "41-assistent-iphone");
+  });
+
+  await step("Einstellungen: Mitteilungen übersichtlich, Auswahl bleibt gespeichert", async () => {
+    await iphone.grantPermissions(["notifications"], { origin: BASE });
+    await a.goto(`${BASE}/einstellungen`);
+    await a.getByRole("navigation", { name: "Bereiche der Einstellungen" }).getByRole("link", { name: "Mitteilungen" }).click();
+    await a.getByText("Worüber möchtest du informiert werden?").waitFor();
+    // Standard: Termine und Müll an, Tagesüberblick aus
+    assert.equal(await a.getByRole("switch", { name: "Anstehende Termine" }).getAttribute("aria-checked"), "true");
+    assert.equal(await a.getByRole("switch", { name: "Müllabfuhr" }).getAttribute("aria-checked"), "true");
+    const morning = a.getByRole("switch", { name: "Tagesüberblick" });
+    assert.equal(await morning.getAttribute("aria-checked"), "false");
+    // Server ist eingerichtet; der Testbrowser meldet Mitteilungen ggf. als blockiert
+    await a.getByText(/Auf diesem Gerät aus|Wird geprüft/).first().waitFor();
+    // Kein waagerechtes Scrollen auf dem iPhone
+    assert.equal(await a.evaluate(() => window.innerWidth), 390);
+    assert.equal(await a.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    await morning.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await morning.click();
+    await a.getByRole("combobox", { name: "Vorlaufzeit" }).selectOption("30");
+    await a.waitForTimeout(1200); // automatisches Speichern
+    await a.reload();
+    assert.equal(await a.getByRole("switch", { name: "Tagesüberblick" }).getAttribute("aria-checked"), "true");
+    assert.equal(await a.getByRole("combobox", { name: "Vorlaufzeit" }).inputValue(), "30");
+    await a.locator("#mitteilungen").scrollIntoViewIfNeeded();
+    await shot(a, "45-einstellungen-mitteilungen-iphone");
+  });
+
+  await step("Verbindungen: Google Kalender ist aus, Adresse wird geprüft", async () => {
+    await a.goto(`${BASE}/einstellungen#verbindungen`);
+    await a.getByText("Noch kein Kalender verbunden.").waitFor();
+    await a.getByRole("button", { name: "Kalender verbinden" }).click();
+    await a.fill("#sub-url", "http://unsicher.example/kalender.ics");
+    await a.getByRole("button", { name: "Verbinden", exact: true }).click();
+    await a.getByText("Bitte eine gültige https- oder webcal-Adresse eingeben.").waitFor();
+    await shot(a, "46-kalender-verbinden-iphone");
+    await a.keyboard.press("Escape");
+  });
+
+  const anon = await browser.newContext({ locale: "de-DE" });
+  let displayUrl = "";
+
+  await step("Kalender-Feed: geheime Abo-Adresse für Google/Apple/Alexa", async () => {
+    await a.getByRole("button", { name: "Feed-Adresse erstellen" }).click();
+    const url = await a.getByRole("textbox", { name: "Neuer geheimer Link" }).inputValue();
+    assert.match(url, /\/api\/feed\/[A-Za-z0-9_-]{43}\.ics$/);
+    await shot(a, "47-kalender-feed-iphone");
+    await a.getByRole("button", { name: "Fertig" }).click();
+    const res = await anon.request.get(url.replace(/^https?:\/\/[^/]+/, BASE));
+    assert.equal(res.status(), 200);
+    assert.match(res.headers()["content-type"], /text\/calendar/);
+    const body = await res.text();
+    assert.match(body, /^BEGIN:VCALENDAR/);
+    assert.match(body, /BEGIN:VEVENT/);
+    const wrong = await anon.request.get(`${BASE}/api/feed/${"x".repeat(43)}.ics`);
+    assert.equal(wrong.status(), 404);
+  });
+
+  await step("Wanddisplay-Link erstellen", async () => {
+    await a.fill("#share-display-name", "Küche");
+    await a.getByRole("button", { name: "Display-Link erstellen" }).click();
+    displayUrl = (await a.getByRole("textbox", { name: "Neuer geheimer Link" }).inputValue()).replace(/^https?:\/\/[^/]+/, BASE);
+    assert.match(displayUrl, /\/wand\/[A-Za-z0-9_-]{43}$/);
+    await a.getByRole("button", { name: "Fertig" }).click();
+  });
+
+  await step("Wanddisplay auf dem Fire-Tablet (ohne Anmeldung)", async () => {
+    const fire = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
+    const w = await fire.newPage();
+    openPages.push(w);
+    w.on("pageerror", (e) => errors.push(e.message));
+    await w.goto(displayUrl);
+    await w.getByRole("heading", { name: "Heute", exact: true }).waitFor();
+    await w.getByRole("heading", { name: "Morgen", exact: true }).waitFor();
+    await w.waitForFunction(() => /\d{2}:\d{2}/.test(document.body.innerText));
+    const text = await w.locator("body").innerText();
+    assert.doesNotMatch(text, /Finanzen|Haushaltsbuch|Budget|Kontostand|Dokumente/);
+    await shot(w, "50-wanddisplay-fire-tablet");
+    await fire.close();
+  });
+
+  await step("Wanddisplay auf dem iPad", async () => {
+    const ipad = await browser.newContext({ ...devices["iPad (gen 7) landscape"], locale: "de-DE", timezoneId: "Europe/Berlin" });
+    const w = await ipad.newPage();
+    await w.goto(displayUrl);
+    await w.getByRole("heading", { name: "Heute", exact: true }).waitFor();
+    await w.waitForFunction(() => /\d{2}:\d{2}/.test(document.body.innerText));
+    await shot(w, "51-wanddisplay-ipad");
+    await ipad.close();
+  });
+
+  await step("Display-Link widerrufen → sofort ungültig", async () => {
+    await a.reload();
+    a.once("dialog", (d) => d.accept());
+    await a.getByRole("listitem").filter({ hasText: "Küche" }).getByRole("button", { name: "Widerrufen" }).click();
+    await a.getByText("Link widerrufen").waitFor();
+    const w = await anon.newPage();
+    await w.goto(displayUrl);
+    await w.getByRole("heading", { name: "Link ungültig" }).waitFor();
+    await w.close();
+  });
+
+  await step("Mitteilungsdienst nur mit Geheimnis aufrufbar", async () => {
+    const denied = await anon.request.get(`${BASE}/api/cron/notifications`);
+    assert.equal(denied.status(), 401);
+    const ok = await anon.request.get(`${BASE}/api/cron/notifications`, { headers: { Authorization: `Bearer ${CRON_SECRET}` } });
+    const json = await ok.json();
+    assert.equal(ok.status(), 200, JSON.stringify(json));
+    assert.equal(json.ok, true);
+    await anon.close();
+  });
+
+  await step("Installierbare App: Manifest und Service Worker", async () => {
+    const manifest = await a.request.get(`${BASE}/manifest.webmanifest`);
+    assert.equal(manifest.status(), 200);
+    const m = await manifest.json();
+    assert.equal(m.display, "standalone");
+    assert.ok(m.icons.some((i) => i.purpose === "maskable"));
+    const sw = await a.request.get(`${BASE}/sw.js`);
+    assert.match(await sw.text(), /addEventListener\("push"/);
+    assert.equal((await a.request.get(`${BASE}/icons/icon-192.png`)).status(), 200);
   });
 
   await step("Dunkelmodus", async () => {

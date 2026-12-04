@@ -7,10 +7,10 @@ import { getFamilyContext, type FamilyContext } from "@/lib/family/context";
 import { friendlyError, zodFieldErrors, type ActionState } from "@/lib/actions/types";
 import { hasAccess } from "@/lib/modules";
 import { addDays } from "@/lib/recurrence";
-import { formatPlainDate, parsePlainDate } from "@/lib/dates";
+import { parsePlainDate } from "@/lib/dates";
 import { zonedToUtc } from "@/lib/timezone";
 import { parseIcal } from "@/lib/ical";
-import { parseRule } from "@/lib/recurrence";
+import { icalToRows } from "./ical-rows";
 import { loadEventRecord, loadOccurrences } from "./data";
 import { findConflicts, seriesUntil, type Occurrence } from "./occurrences";
 import { commentSchema, eventInputSchema, followUpSchema, icalImportSchema, type EventInput } from "./schemas";
@@ -313,63 +313,12 @@ export async function importIcal(input: { url?: string; content?: string; catego
   if (events.length === 0) return { error: "In der Datei wurden keine Termine gefunden." };
   if (events.length > 1500) return { error: "Zu viele Termine (max. 1500 pro Import)." };
 
-  const tz = ctx.family.timezone;
-  let skipped = 0;
-  const rows = events.flatMap((e) => {
-    try {
-      const start = parsePlainDate(e.start.date);
-      const end = e.end ? parsePlainDate(e.end.date) : null;
-      let startsAt: Date;
-      let endsAt: Date;
-      if (e.allDay) {
-        startsAt = zonedToUtc(start, "00:00", tz);
-        // DTEND ist bei ganztägigen Terminen exklusiv
-        endsAt = zonedToUtc(end && formatPlainDate(end) > e.start.date ? end : addDays(start, 1), "00:00", tz);
-      } else {
-        const toInstant = (v: NonNullable<typeof e.end>) =>
-          v.utc ? new Date(`${v.date}T${v.time}:00Z`) : zonedToUtc(parsePlainDate(v.date), v.time!, v.tzid ?? tz);
-        startsAt = toInstant(e.start);
-        endsAt = e.end?.time ? toInstant(e.end) : new Date(startsAt.getTime() + 60 * 60_000);
-      }
-      let rule: string | null = null;
-      if (e.rrule) {
-        try {
-          const normalized = e.rrule
-            .split(";")
-            .filter((p) => /^(FREQ|INTERVAL|BYDAY|COUNT|UNTIL)=/.test(p))
-            .map((p) => (p.startsWith("UNTIL=") ? p.slice(0, 14) : p))
-            .join(";");
-          parseRule(normalized);
-          rule = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;[A-Z]+=[A-Z0-9,+-]+)*$/.test(normalized) ? normalized : null;
-        } catch {
-          rule = null;
-        }
-      }
-      return [
-        {
-          family_id: ctx.family.id,
-          title: e.summary.slice(0, 140),
-          description: e.description?.slice(0, 4000) ?? null,
-          location: e.location?.slice(0, 200) ?? null,
-          starts_at: startsAt.toISOString(),
-          ends_at: (endsAt < startsAt ? startsAt : endsAt).toISOString(),
-          all_day: e.allDay,
-          category_id: parsed.data.categoryId,
-          recurrence_rule: rule,
-          recurrence_until: rule ? seriesUntil(rule, e.start.date) : null,
-          source: "ical",
-          external_uid: e.uid.slice(0, 500),
-          created_by: ctx.userId,
-        },
-      ];
-    } catch {
-      skipped += 1;
-      return [];
-    }
+  const { rows: unique, skipped } = icalToRows(events, {
+    familyId: ctx.family.id,
+    timezone: ctx.family.timezone,
+    categoryId: parsed.data.categoryId ?? null,
+    userId: ctx.userId,
   });
-
-  // Doppelte UIDs innerhalb einer Datei zusammenführen
-  const unique = [...new Map(rows.map((r) => [r.external_uid, r])).values()];
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("calendar_events")

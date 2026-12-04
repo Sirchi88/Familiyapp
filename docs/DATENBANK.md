@@ -108,6 +108,23 @@ Funktion `ai_requests_today` zählt die Fragen des Tages in der Zeitzone der Fam
 `default_access` gibt Kindern und Betreuung jetzt Lesezugriff auf das Modul `ai` (bestehende Familien wurden angepasst).
 RLS: nur die eigene Person und nur mit Modulrecht `ai`. Trigger `assert_ai_consistency` verhindert fremde Verknüpfungen.
 
+## Umgesetzt (Phase 8) – `supabase/migrations/20261210090000_connections_push_display.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `calendar_subscriptions` | Eingebundene Fremdkalender (z. B. Google über die geheime iCal-Adresse). Nur mit Schreibrecht im Kalender sichtbar – die Adresse wird nie an den Browser gegeben. |
+| `calendar_events.subscription_id` | Termine eines Abos; werden beim Abgleich aktualisiert/entfernt und mit dem Abo gelöscht (ON DELETE CASCADE). |
+| `share_links` | Geheime Links für Kalender-Feed und Wanddisplay. Gespeichert wird nur der SHA-256-Hash des Tokens; widerrufbar; nur Administratoren. |
+| `push_subscriptions` | Geräte für Push-Mitteilungen (nur die eigene Person). |
+| `notification_prefs` | Mitteilungs-Einstellungen je Person. |
+| `notification_log` | Bereits versendete Mitteilungen (gegen Doppelungen); ohne RLS-Richtlinien, nur der Server schreibt. |
+
+Öffentliche Funktionen (ohne Anmeldung, nur mit gültigem Token): `display_data` (bewusst ohne Finanzen,
+Dokumente, Kontakte und Termin-Notizen) und `calendar_feed_data`. Die internen Hilfsfunktionen
+`share_link_family` und `family_event_records` sind für `anon`/`authenticated` gesperrt.
+Der Mitteilungsdienst (`/api/cron/notifications`) arbeitet mit dem geheimen Server-Schlüssel und
+prüft die Modulrechte jeder Person selbst.
+
 ## Geplant
 
 | Phase | Tabellen |
@@ -115,7 +132,7 @@ RLS: nur die eigene Person und nur mit Modulrecht `ai`. Trigger `assert_ai_consi
 | später (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
 | später | `trips`, `trip_bookings` (mehrtägige Urlaube) |
 | später | `challenges`, `rewards`, `reward_redemptions`, `points_ledger` (Belohnungen), `notifications` |
-| 8 | `calendar_integrations` (OAuth-Tokens verschlüsselt, nur serverseitig), `push_subscriptions`, `display_devices` (Wanddisplay-Token) |
+| später | `calendar_integrations` (nur falls Zwei-Wege-Sync mit Google-OAuth gewünscht) |
 
 ### Verknüpfungen zwischen Modulen (Prozesse A–E)
 

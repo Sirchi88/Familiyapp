@@ -2,7 +2,8 @@
  * Minimaler, robuster iCalendar-Parser (RFC 5545) für den Import von
  * Abfuhrkalendern, Schul- und Vereinsterminen. Unterstützt VEVENT mit
  * DTSTART/DTEND (Datum oder Datum-Zeit, UTC oder TZID), SUMMARY, DESCRIPTION,
- * LOCATION, UID und RRULE. Zeilenfaltung und Escapes werden aufgelöst.
+ * LOCATION, UID, RRULE, EXDATE, RECURRENCE-ID (geänderte Einzeltermine einer
+ * Serie) und STATUS. Zeilenfaltung und Escapes werden aufgelöst.
  */
 
 export interface IcalDateValue {
@@ -21,6 +22,11 @@ export interface IcalEvent {
   end?: IcalDateValue;
   allDay: boolean;
   rrule?: string;
+  /** Ausgenommene Vorkommen einer Serie */
+  exdates?: IcalDateValue[];
+  /** Gesetzt, wenn dieser Eintrag ein einzelnes Vorkommen einer Serie ersetzt */
+  recurrenceId?: IcalDateValue;
+  cancelled?: boolean;
 }
 
 function unfold(text: string) {
@@ -50,11 +56,15 @@ export function parseIcal(text: string): IcalEvent[] {
   const lines = unfold(text).split("\n");
   const events: IcalEvent[] = [];
   let current: Record<string, { value: string; params: Record<string, string> }> | null = null;
+  let exdates: IcalDateValue[] = [];
+  let nested = 0; // z. B. VALARM innerhalb eines VEVENT ignorieren
 
   for (const raw of lines) {
     const line = raw.trimEnd();
     if (line === "BEGIN:VEVENT") {
       current = {};
+      exdates = [];
+      nested = 0;
       continue;
     }
     if (line === "END:VEVENT") {
@@ -72,6 +82,9 @@ export function parseIcal(text: string): IcalEvent[] {
             end,
             allDay: !start.time,
             rrule: current.RRULE?.value.trim(),
+            exdates: exdates.length ? exdates : undefined,
+            recurrenceId: current["RECURRENCE-ID"] ? parseDateValue(current["RECURRENCE-ID"].value, current["RECURRENCE-ID"].params) ?? undefined : undefined,
+            cancelled: current.STATUS?.value.trim().toUpperCase() === "CANCELLED" || undefined,
           });
         }
       }
@@ -79,6 +92,15 @@ export function parseIcal(text: string): IcalEvent[] {
       continue;
     }
     if (!current) continue;
+    if (line.startsWith("BEGIN:")) {
+      nested += 1;
+      continue;
+    }
+    if (line.startsWith("END:") && nested > 0) {
+      nested -= 1;
+      continue;
+    }
+    if (nested > 0) continue;
     const colon = line.indexOf(":");
     if (colon < 0) continue;
     const [nameWithParams, value] = [line.slice(0, colon), line.slice(colon + 1)];
@@ -89,6 +111,13 @@ export function parseIcal(text: string): IcalEvent[] {
         return [k.toUpperCase(), v.replace(/^"|"$/g, "")];
       }),
     );
+    if (name.toUpperCase() === "EXDATE") {
+      for (const v of value.split(",")) {
+        const d = parseDateValue(v, params);
+        if (d) exdates.push(d);
+      }
+      continue;
+    }
     current[name.toUpperCase()] = { value, params };
   }
   return events;

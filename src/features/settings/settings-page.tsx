@@ -19,6 +19,24 @@ import { hasAccess } from "@/lib/modules";
 import { cn } from "@/lib/utils";
 import { LocationPicker } from "./location-picker";
 import { PermissionsEditor, type OverrideMap, type RoleMatrix } from "./permissions-editor";
+import { ConnectionsPanel, type ShareLinkView, type SubscriptionView } from "@/features/connections/connections-section";
+import { NotificationSettings } from "@/features/notifications/notification-settings";
+import type { NotificationPrefs } from "@/features/notifications/plan";
+
+export interface NotificationsProps {
+  configured: boolean;
+  vapidPublicKey: string | null;
+  prefs: NotificationPrefs;
+  deviceCount: number;
+  access: { calendar: boolean; documents: boolean; shopping: boolean };
+}
+
+export interface ConnectionsProps {
+  subscriptions: SubscriptionView[];
+  categories: { id: string; name: string }[];
+  shareLinks: ShareLinkView[];
+  canEditCalendar: boolean;
+}
 
 function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -43,8 +61,12 @@ export function SettingsPage({
   families,
   permissions,
   aiDailyLimit,
+  notifications,
+  connections,
 }: {
   aiDailyLimit: number;
+  notifications: NotificationsProps;
+  connections: ConnectionsProps;
   profileName: string;
   families: { id: string; name: string }[];
   permissions: { matrix: RoleMatrix; overrides: OverrideMap } | null;
@@ -60,10 +82,25 @@ export function SettingsPage({
   useToastOnResult(familyState);
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <PageHeader title="Einstellungen" />
 
-      <Section title="Profil">
+      <nav aria-label="Bereiche der Einstellungen" className="-mt-4 flex w-0 min-w-full gap-2 overflow-x-auto pb-1">
+        {[
+          ["#profil", "Profil"],
+          ["#mitteilungen", "Mitteilungen"],
+          ["#verbindungen", "Verbindungen"],
+          ["#familie", "Familie"],
+          ["#darstellung", "Darstellung"],
+          ...(permissions && me.role === "admin" ? [["#rollen", "Rollen"]] : []),
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="shrink-0 rounded-full bg-surface-2 px-3 py-1.5 text-sm font-medium text-fg-muted hover:bg-surface-3 hover:text-fg">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <Section id="profil" title="Profil">
         <form action={profileAction} className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
           <Field label="Anzeigename" htmlFor="profileName" error={profileState.fieldErrors?.displayName}>
             <Input id="profileName" name="displayName" defaultValue={profileName} />
@@ -82,7 +119,21 @@ export function SettingsPage({
         </p>
       </Section>
 
-      <Section title="Familie" description={canEditFamily ? undefined : "Nur Administratoren können diese Einstellungen ändern."}>
+      <Section id="mitteilungen" title="Mitteilungen" description="Push-Nachrichten aufs Handy – für jede Person einzeln einstellbar.">
+        <NotificationSettings
+          configured={notifications.configured}
+          vapidPublicKey={notifications.vapidPublicKey}
+          initialPrefs={notifications.prefs}
+          deviceCount={notifications.deviceCount}
+          access={notifications.access}
+        />
+      </Section>
+
+      <Section id="verbindungen" title="Verbindungen" description="Google Kalender, Kalender-Abo, Wanddisplay und Alexa – alles ist standardmäßig aus.">
+        <ConnectionsPanel {...connections} isAdmin={canEditFamily} />
+      </Section>
+
+      <Section id="familie" title="Familie" description={canEditFamily ? undefined : "Nur Administratoren können diese Einstellungen ändern."}>
         <form action={familyAction} className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Familienname" htmlFor="familyName" error={familyState.fieldErrors?.name}>
@@ -129,7 +180,7 @@ export function SettingsPage({
         <LocationPicker current={family.locationName} canEdit={canEditFamily} />
       </Section>
 
-      <Section title="Darstellung">
+      <Section id="darstellung" title="Darstellung">
         <div className="flex items-center justify-between gap-4">
           <span className="text-[15px]">Hell, dunkel oder wie das System</span>
           <ThemeToggle />
@@ -137,7 +188,7 @@ export function SettingsPage({
       </Section>
 
       {permissions && me.role === "admin" && (
-        <Section title="Rollen & Berechtigungen">
+        <Section id="rollen" title="Rollen & Berechtigungen">
           <PermissionsEditor matrix={permissions.matrix} overrides={permissions.overrides} />
         </Section>
       )}

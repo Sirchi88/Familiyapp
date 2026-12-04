@@ -117,18 +117,29 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Alle Rollen | ✅ | Kinder mit kindgerechten Regeln; jede Person sieht nur eigene Gespräche |
 | Kostenschutz | ✅ | Tageslimit je Familie (Einstellungen) |
 | Ohne Schlüssel | ✅ | Klarer Hinweis statt totem Knopf |
-| Automatisierungen (z. B. Wochenplan-Vorschlag jeden Sonntag) | ⏳ | Mit Push in Phase 8 |
+| Automatisierungen (z. B. Wochenplan-Vorschlag jeden Sonntag) | ⏳ | Später; Push ist mit Phase 8 vorhanden |
 | Antworten live mitschreiben (Streaming) | ⏳ | Aktuell erscheint die Antwort vollständig nach kurzer Wartezeit |
 
-## Phase 8 – Google-Kalender, PWA, Push, Wanddisplay, Smart Home ⏳ 🔌 (Google OAuth, VAPID)
+## Phase 8 – Google-Kalender, PWA, Push, Wanddisplay, Alexa ✅ 🔌 (VAPID, `CRON_SECRET`, `SUPABASE_SECRET_KEY`)
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Google Kalender (oder anderen iCal-Kalender) einbinden | ✅ | Standardmäßig aus; Einstellungen → Verbindungen. Über die geheime iCal-Adresse, kein Google-Login nötig. Abgleich alle ~3 h beim Öffnen des Kalenders oder per Knopf; geänderte/abgesagte Einzeltermine werden berücksichtigt |
+| Familienkalender in Google/Apple/Outlook anzeigen (Kalender-Feed) | ✅ | Geheime, widerrufbare Abo-Adresse (nur lesend). Termine aus eingebundenen Fremdkalendern werden nicht zurückgespiegelt |
+| Zwei-Wege-Synchronisation mit Google (in der App ändern → Google) | ⏳ | Bräuchte Google-OAuth-App mit Prüfung durch Google; bewusst nicht umgesetzt |
+| Installierbare App (PWA) | ✅ | Manifest, App-Symbole, Service Worker (ohne Offline-Cache, Daten sind immer aktuell) |
+| Push-Mitteilungen | ✅ 🔌 | Je Person einstellbar: Termine (Vorlaufzeit, nur eigene), Müllabfuhr am Vorabend, Tagesüberblick, Geburtstage, Fristen aus Dokumenten, Einkaufsliste. Rechte werden beachtet (Kinder: keine Fristen). Testnachricht-Knopf. iPhone/iPad: ab iOS 16.4 nach „Zum Home-Bildschirm“ |
+| Wanddisplay | ✅ | `/wand/<geheimer Link>`: Uhr, Wetter, Heute/Morgen, Müll, Essen, Aufgaben, Einkauf, Geburtstage; dunkel, bleibt an (Wake Lock), lädt alle 5 Min. neu. Ohne Finanzen, Dokumente, Kontakte, Notizen. Für Fire-Tablet und iPad getestet |
+| Alexa | ✅ | Ohne eigenen Skill: Kalender-Feed in Google hinzufügen, Google mit Alexa verbinden; Echo Show kann das Wanddisplay im Silk-Browser zeigen |
+| Eigener Alexa-Skill (z. B. „Alexa, setz Milch auf die Einkaufsliste“) | ⏳ | Bräuchte Amazon-Entwicklerkonto und Kontoverknüpfung; bei Bedarf später |
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 7 |
+| Prüfung | Befehl | Stand Phase 8 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 175 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 183 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 56 Schritte (KI gegen lokale Test-Attrappe) |
+| Unit-Tests | `npm test` | ✅ 202 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 213 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 65 Schritte (KI gegen lokale Test-Attrappe; Wanddisplay auf Fire-Tablet und iPad) |
 | Produktions-Build | `npm run build` | ✅ |

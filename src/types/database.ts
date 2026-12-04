@@ -225,14 +225,14 @@ isOneToOne: false
                   ]
                 },"calendar_events": {
                   Row: {
-                    "all_day": boolean,"category_id": string | null,"color": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dropoff_member_id": string | null,"ends_at": string,"external_uid": string | null,"family_id": string,"id": string,"location": string | null,"pickup_member_id": string | null,"recurrence_date": string | null,"recurrence_exceptions": (string)[],"recurrence_parent_id": string | null,"recurrence_rule": string | null,"recurrence_until": string | null,"reminder_minutes": (number)[],"source": string,"starts_at": string,"title": string,"updated_at": string
+                    "all_day": boolean,"category_id": string | null,"color": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dropoff_member_id": string | null,"ends_at": string,"external_uid": string | null,"family_id": string,"id": string,"location": string | null,"pickup_member_id": string | null,"recurrence_date": string | null,"recurrence_exceptions": (string)[],"recurrence_parent_id": string | null,"recurrence_rule": string | null,"recurrence_until": string | null,"reminder_minutes": (number)[],"source": string,"starts_at": string,"subscription_id": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at": string,"external_uid"?: string | null,"family_id": string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at": string,"title": string,"updated_at"?: string
+                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at": string,"external_uid"?: string | null,"family_id": string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at": string,"subscription_id"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at"?: string,"external_uid"?: string | null,"family_id"?: string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at"?: string,"title"?: string,"updated_at"?: string
+                    "all_day"?: boolean,"category_id"?: string | null,"color"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dropoff_member_id"?: string | null,"ends_at"?: string,"external_uid"?: string | null,"family_id"?: string,"id"?: string,"location"?: string | null,"pickup_member_id"?: string | null,"recurrence_date"?: string | null,"recurrence_exceptions"?: (string)[],"recurrence_parent_id"?: string | null,"recurrence_rule"?: string | null,"recurrence_until"?: string | null,"reminder_minutes"?: (number)[],"source"?: string,"starts_at"?: string,"subscription_id"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -264,6 +264,38 @@ isOneToOne: false
       columns: ["recurrence_parent_id"]
 isOneToOne: false
       referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_events_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "calendar_subscriptions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_subscriptions": {
+                  Row: {
+                    "category_id": string | null,"created_at": string,"created_by": string | null,"enabled": boolean,"family_id": string,"id": string,"last_count": number | null,"last_error": string | null,"last_synced_at": string | null,"name": string,"updated_at": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"enabled"?: boolean,"family_id": string,"id"?: string,"last_count"?: number | null,"last_error"?: string | null,"last_synced_at"?: string | null,"name": string,"updated_at"?: string,"url": string
+                  }
+                  Update: {
+                    "category_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"enabled"?: boolean,"family_id"?: string,"id"?: string,"last_count"?: number | null,"last_error"?: string | null,"last_synced_at"?: string | null,"name"?: string,"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "calendar_subscriptions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "calendar_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "calendar_subscriptions_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
       referencedColumns: ["id"]
     }
                   ]
@@ -503,6 +535,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notification_log": {
+                  Row: {
+                    "key": string,"member_id": string,"sent_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"member_id": string,"sent_at"?: string
+                  }
+                  Update: {
+                    "key"?: string,"member_id"?: string,"sent_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_log_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_prefs": {
+                  Row: {
+                    "birthdays": boolean,"deadlines": boolean,"event_lead_minutes": number,"events": boolean,"events_only_mine": boolean,"family_id": string,"member_id": string,"morning": boolean,"morning_time": string,"shopping": boolean,"updated_at": string,"waste": boolean,"waste_time": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birthdays"?: boolean,"deadlines"?: boolean,"event_lead_minutes"?: number,"events"?: boolean,"events_only_mine"?: boolean,"family_id": string,"member_id": string,"morning"?: boolean,"morning_time"?: string,"shopping"?: boolean,"updated_at"?: string,"waste"?: boolean,"waste_time"?: string
+                  }
+                  Update: {
+                    "birthdays"?: boolean,"deadlines"?: boolean,"event_lead_minutes"?: number,"events"?: boolean,"events_only_mine"?: boolean,"family_id"?: string,"member_id"?: string,"morning"?: boolean,"morning_time"?: string,"shopping"?: boolean,"updated_at"?: string,"waste"?: boolean,"waste_time"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_prefs_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_prefs_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: true
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"outings": {
                   Row: {
                     "calendar_event_id": string | null,"created_at": string,"created_by": string | null,"date": string | null,"end_time": string | null,"family_id": string,"id": string,"memory": string | null,"notes": string | null,"participant_ids": (string)[],"place_id": string | null,"rating": number | null,"start_time": string | null,"status": Database["public"]['Enums']["outing_status"],"title": string,"transaction_id": string | null,"updated_at": string
@@ -711,6 +789,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"family_id": string,"id": string,"last_success_at": string | null,"member_id": string,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"family_id": string,"id"?: string,"last_success_at"?: string | null,"member_id": string,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"family_id"?: string,"id"?: string,"last_success_at"?: string | null,"member_id"?: string,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "push_subscriptions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"recipe_ingredients": {
                   Row: {
                     "family_id": string,"id": string,"name": string,"note": string | null,"product_id": string | null,"quantity": number | null,"recipe_id": string,"sort": number,"unit": string | null
@@ -823,6 +927,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "savings_goals_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"share_links": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"family_id": string,"id": string,"kind": string,"last_used_at": string | null,"name": string,"revoked_at": string | null,"token_hash": string,"token_hint": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"family_id": string,"id"?: string,"kind": string,"last_used_at"?: string | null,"name": string,"revoked_at"?: string | null,"token_hash": string,"token_hint": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"family_id"?: string,"id"?: string,"kind"?: string,"last_used_at"?: string | null,"name"?: string,"revoked_at"?: string | null,"token_hash"?: string,"token_hint"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "share_links_family_id_fkey"
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
@@ -1069,6 +1193,9 @@ isOneToOne: false
 "book_recurring":
 { Args: { "p_family_id": string,"p_until"?: string }; Returns: number
                            },
+"calendar_feed_data":
+{ Args: { "p_token": string }; Returns: Json
+                           },
 "complete_task":
 { Args: { "p_next_due"?: string,"p_task_id": string }; Returns: undefined
                            },
@@ -1083,6 +1210,12 @@ isOneToOne: false
                            },
 "default_access":
 { Args: { "p_module": Database["public"]['Enums']["app_module"],"p_role": Database["public"]['Enums']["family_role"] }; Returns: Database["public"]['Enums']["access_level"]
+                           },
+"display_data":
+{ Args: { "p_from": string,"p_to": string,"p_today": string,"p_token": string }; Returns: Json
+                           },
+"family_event_records":
+{ Args: { "p_family_id": string,"p_from": string,"p_to": string,"p_with_details": boolean }; Returns: Json
                            },
 "family_role_of_current_user":
 { Args: { "p_family_id": string }; Returns: Database["public"]['Enums']["family_role"]
@@ -1142,6 +1275,12 @@ isOneToOne: false
                            },
 "seed_packing_defaults":
 { Args: { "p_family_id": string }; Returns: undefined
+                           },
+"share_link_family":
+{ Args: { "p_kind": string,"p_token": string }; Returns: string
+                           },
+"share_token_hash":
+{ Args: { "p_token": string }; Returns: string
                            },
 "storage_family_id":
 { Args: { "p_name": string }; Returns: string

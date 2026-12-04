@@ -3,6 +3,8 @@ import "server-only";
 import { addDays } from "@/lib/recurrence";
 import { formatPlainDate, type PlainDate } from "@/lib/dates";
 import { zonedToUtc } from "@/lib/timezone";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 import { createClient } from "@/lib/supabase/server";
 import type { FamilyContext } from "@/lib/family/context";
 import { expandEvents, type EventRecord, type Occurrence } from "./occurrences";
@@ -19,8 +21,17 @@ const toRecord = (r: Row): EventRecord => {
 
 /** Lädt alle Termine, die den Bereich [from, to] (lokale Tage) berühren können. */
 export async function loadEventRecords(ctx: FamilyContext, from: PlainDate, to: PlainDate): Promise<EventRecord[]> {
-  const supabase = await createClient();
-  const tz = ctx.family.timezone;
+  return loadEventRecordsWith(await createClient(), ctx.family.id, ctx.family.timezone, from, to);
+}
+
+/** Wie loadEventRecords, aber mit beliebigem Client (z. B. serverseitiger Mitteilungsdienst) */
+export async function loadEventRecordsWith(
+  supabase: SupabaseClient<Database>,
+  familyId: string,
+  tz: string,
+  from: PlainDate,
+  to: PlainDate,
+): Promise<EventRecord[]> {
   // Etwas Puffer für mehrtägige Termine
   const startUtc = zonedToUtc(addDays(from, -1), "00:00", tz).toISOString();
   const endUtc = zonedToUtc(addDays(to, 1), "00:00", tz).toISOString();
@@ -29,14 +40,14 @@ export async function loadEventRecords(ctx: FamilyContext, from: PlainDate, to: 
     supabase
       .from("calendar_events")
       .select(EVENT_COLUMNS)
-      .eq("family_id", ctx.family.id)
+      .eq("family_id", familyId)
       .is("recurrence_rule", null)
       .lt("starts_at", endUtc)
       .gt("ends_at", startUtc),
     supabase
       .from("calendar_events")
       .select(EVENT_COLUMNS)
-      .eq("family_id", ctx.family.id)
+      .eq("family_id", familyId)
       .not("recurrence_rule", "is", null)
       .lt("starts_at", endUtc)
       .or(`recurrence_until.is.null,recurrence_until.gte.${formatPlainDate(addDays(from, -31))}`),
