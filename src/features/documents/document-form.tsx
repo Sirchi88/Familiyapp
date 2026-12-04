@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { FileUp, Loader2, Paperclip, Trash2, X } from "lucide-react";
+import { FileUp, Loader2, Paperclip, Sparkles, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -9,6 +9,8 @@ import { useToast } from "@/components/ui/toast";
 import { useFamily } from "@/components/layout/family-provider";
 import { createClient } from "@/lib/supabase/client";
 import { parseAmount } from "@/lib/money";
+import { extractDocument } from "@/features/assistant/extract";
+import { EXTRACT_MEDIA_TYPES } from "@/features/assistant/extraction";
 import { deleteDocument, discardUpload, saveDocument } from "./actions";
 import type { DocumentView } from "./data";
 import { DOCUMENT_KINDS, DUE_LABELS, KIND_EMOJI, KIND_LABELS, checkFile, formatBytes, safeFileName, type DocumentKind } from "./kinds";
@@ -19,11 +21,14 @@ export function DocumentForm({
   doc,
   contracts,
   initialKind,
+  aiEnabled = false,
   onDone,
 }: {
   doc?: DocumentView;
   contracts: { id: string; name: string }[];
   initialKind?: DocumentKind;
+  /** KI-Auslesen anbieten (Schlüssel hinterlegt und Recht vorhanden) */
+  aiEnabled?: boolean;
   onDone: () => void;
 }) {
   const toast = useToast();
@@ -46,6 +51,26 @@ export function DocumentForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const canExtract = aiEnabled && file !== null && (EXTRACT_MEDIA_TYPES as readonly string[]).includes(file.type);
+
+  const extract = async () => {
+    if (!file) return;
+    setExtracting(true);
+    const res = await extractDocument(file.path);
+    setExtracting(false);
+    if (!res.suggestion) return toast(res.error ?? "Auslesen fehlgeschlagen", "error");
+    const s = res.suggestion;
+    setTitle(s.title);
+    setKind(s.kind);
+    if (s.issuer) setIssuer(s.issuer);
+    if (s.documentDate) setDocumentDate(s.documentDate);
+    if (s.dueDate) setDueDate(s.dueDate);
+    if (s.dueNote) setDueNote(s.dueNote);
+    if (s.amount !== null) setAmount(s.amount.toFixed(2).replace(".", ","));
+    if (s.memberId) setMemberId(s.memberId);
+    toast("Vorschlag der KI eingetragen – bitte prüfen");
+  };
   const hasCaregivers = members.some((m) => m.role === "caregiver" && m.isActive);
 
   // Formular ohne Speichern geschlossen → frisch hochgeladene Datei wieder entfernen
@@ -138,6 +163,11 @@ export function DocumentForm({
             {uploading ? "Wird hochgeladen …" : "PDF oder Foto auswählen"}
             <input type="file" accept="application/pdf,image/*" className="sr-only" disabled={uploading} onChange={(e) => upload(e.target.files?.[0])} aria-label="Datei auswählen" />
           </label>
+        )}
+        {canExtract && (
+          <Button type="button" size="sm" variant="outline" onClick={extract} loading={extracting} className="justify-self-start">
+            <Sparkles className="size-4" aria-hidden /> Mit KI auslesen
+          </Button>
         )}
         {errors.file ? (
           <p className="text-[13px] text-danger" role="alert">
@@ -257,7 +287,7 @@ export function DocumentForm({
         ) : (
           <span />
         )}
-        <Button type="submit" loading={pending} disabled={uploading}>
+        <Button type="submit" loading={pending} disabled={uploading || extracting}>
           {doc ? "Speichern" : "Ablegen"}
         </Button>
       </div>

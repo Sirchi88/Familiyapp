@@ -39,7 +39,7 @@ export const NAV_AREAS: NavArea[] = [
   { key: "documents", label: "Dokumente", href: "/dokumente", module: "documents", accent: "text-accent-documents", accentBg: "bg-accent-documents", status: "available", phase: 6 },
   { key: "contacts", label: "Kontakte", href: "/kontakte", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 6 },
   { key: "family", label: "Familie", href: "/familie", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 1 },
-  { key: "ai", label: "Assistent", href: "/assistent", module: "ai", accent: "text-accent-ai", accentBg: "bg-accent-ai", status: "planned", phase: 7 },
+  { key: "ai", label: "Assistent", href: "/assistent", module: "ai", accent: "text-accent-ai", accentBg: "bg-accent-ai", status: "available", phase: 7 },
 ];
 
 export const MODULE_LABELS: Record<AppModule, string> = {
@@ -95,9 +95,9 @@ export function defaultAccess(role: FamilyRole, module: AppModule): AccessLevel 
       return module === "settings" ? "read" : "write";
     case "child":
       if (module === "shopping" || module === "household") return "write";
-      if (["dashboard", "calendar", "meals", "trips", "family"].includes(module)) return "read";
+      if (["dashboard", "calendar", "meals", "trips", "family", "ai"].includes(module)) return "read";
       return "none";
     case "caregiver":
-      return ["dashboard", "calendar", "family"].includes(module) ? "read" : "none";
+      return ["dashboard", "calendar", "family", "ai"].includes(module) ? "read" : "none";
   }
 }

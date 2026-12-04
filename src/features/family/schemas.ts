@@ -42,6 +42,7 @@ export const familySettingsSchema = z.object({
   name: z.string().trim().min(1, "Bitte einen Familiennamen eingeben.").max(80),
   timezone: z.string().min(1).max(64),
   stateCode: z.enum(Object.keys(STATES) as [StateCode, ...StateCode[]], "Bitte ein Bundesland wählen."),
+  aiDailyLimit: z.coerce.number("Bitte eine Zahl eingeben.").int("Bitte eine ganze Zahl eingeben.").min(0, "Mindestens 0.").max(1000, "Höchstens 1000."),
 });
 
 export const locationSchema = z.object({

@@ -168,13 +168,13 @@ export async function deleteInvitation(id: string): Promise<ActionState> {
 
 export async function updateFamilySettings(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await getFamilyContext();
-  const parsed = familySettingsSchema.safeParse(fields(fd, "name", "timezone", "stateCode"));
+  const parsed = familySettingsSchema.safeParse(fields(fd, "name", "timezone", "stateCode", "aiDailyLimit"));
   if (!parsed.success) return { fieldErrors: zodFieldErrors(parsed.error.issues) };
 
   const supabase = await createClient();
   const { error, count } = await supabase
     .from("families")
-    .update({ name: parsed.data.name, timezone: parsed.data.timezone, state_code: parsed.data.stateCode }, { count: "exact" })
+    .update({ name: parsed.data.name, timezone: parsed.data.timezone, state_code: parsed.data.stateCode, ai_daily_limit: parsed.data.aiDailyLimit }, { count: "exact" })
     .eq("id", ctx.family.id);
   if (error) return { error: friendlyError(error.message) };
   if (!count) return { error: "Dafür fehlt dir die Berechtigung." };

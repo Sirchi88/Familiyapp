@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1–6).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–7).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 const { chromium, devices } = createRequire(import.meta.url)("playwright");
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
+import { requests as aiRequests, startMockAnthropic } from "./mock-anthropic.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const SHOTS = process.env.SCREENSHOT_DIR;
@@ -15,6 +16,9 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const run = Date.now().toString(36);
 const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 
+// KI-Attrappe: App mit ANTHROPIC_BASE_URL=http://127.0.0.1:4010 und ANTHROPIC_API_KEY=$E2E_AI_KEY starten
+const AI_KEY = process.env.E2E_AI_KEY ?? "sk-ant-test-e2e";
+const aiMock = await startMockAnthropic(4010);
 const browser = await chromium.launch();
 const results = [];
 const openPages = [];
@@ -93,11 +97,13 @@ try {
     await a.keyboard.press("Escape");
   });
 
-  await step("Geplante Bereiche sind gekennzeichnet (kein toter Button)", async () => {
+  await step("Mehr-Menü: alle Bereiche erreichbar (kein toter Button)", async () => {
     await a.getByRole("button", { name: "Mehr" }).click();
-    await a.getByRole("button", { name: /Assistent/ }).click();
-    await a.getByText("Assistent wird in Phase 7 umgesetzt.").waitFor();
-    await a.keyboard.press("Escape");
+    for (const label of ["Dokumente", "Kontakte", "Ausflüge", "Finanzen"]) await a.getByRole("link", { name: label }).waitFor();
+    await a.getByRole("link", { name: "Assistent" }).click();
+    await a.waitForURL(/\/assistent$/);
+    await a.getByRole("heading", { name: "Assistent", level: 1 }).waitFor();
+    await a.goto(`${BASE}/`);
   });
 
   await step("Kind ohne Konto mit Geburtstag anlegen", async () => {
@@ -574,7 +580,7 @@ try {
     await b.getByRole("button", { name: "Buchen" }).click();
     await b.getByText("249,99 € gebucht und als bezahlt markiert").waitFor();
     await b.getByRole("dialog").waitFor({ state: "detached" });
-    assert.equal(await b.getByText("seit 2 Tagen überfällig").count(), 0);
+    await b.getByText("seit 2 Tagen überfällig").waitFor({ state: "detached" });
     await b.getByRole("button", { name: /^Rechnung Kinderwagen/ }).first().click();
     await b.getByText("249,99 € · bezahlt").waitFor();
     await b.getByText("Im Haushaltsbuch gebucht.").waitFor();
@@ -640,6 +646,79 @@ try {
     await shot(a, "29-fixkosten-iphone");
   });
 
+  // ---------------------------------------------------------------------------
+  // Phase 7: KI-Assistent (gegen die lokale Test-Attrappe)
+  // ---------------------------------------------------------------------------
+  let aiConfigured = false;
+
+  await step("Assistent: Frage mit echten Kalenderdaten", async () => {
+    await b.goto(`${BASE}/assistent`);
+    await b.getByRole("heading", { name: "Assistent", level: 1 }).waitFor();
+    aiConfigured = (await b.getByText("noch nicht eingerichtet").count()) === 0;
+    if (!aiConfigured) {
+      console.log("  (KI nicht konfiguriert – nur Hinweis geprüft)");
+      return;
+    }
+    await b.getByRole("button", { name: "Was steht morgen an?" }).click();
+    await b.getByText(/Morgen steht an: .*Zahnarzt \(16:00–/).waitFor();
+    await b.waitForURL(/\/assistent\?c=[0-9a-f-]{36}$/);
+    const first = aiRequests.at(-2);
+    const auth = first.headers["x-api-key"] ?? first.headers.authorization?.replace(/^Bearer /, "");
+    assert.equal(auth, AI_KEY, "Schlüssel wird serverseitig gesendet");
+    assert.equal(first.body.model, "claude-opus-5-5");
+    assert.equal(first.body.fallbacks, "default");
+    assert.match(JSON.stringify(first.body.system), /Erfinde nie/);
+    const names = first.body.tools.map((t) => t.name);
+    for (const t of ["get_calendar", "get_shopping_list", "propose_event", "propose_shopping_items"]) assert.ok(names.includes(t), t);
+    assert.equal((await b.content()).includes(AI_KEY), false, "Schlüssel nie im Browser");
+  });
+
+  await step("Assistent: Einkaufs-Vorschlag erst nach Bestätigung speichern", async () => {
+    if (!aiConfigured) return;
+    await b.getByLabel("Frage an den Assistenten").fill("Setz Haferflocken und Bananen auf die Einkaufsliste");
+    await b.keyboard.press("Enter");
+    await b.getByText("2 Pck Haferflocken, Bananen").waitFor();
+    await b.goto(`${BASE}/einkauf`);
+    await b.getByRole("heading", { name: "Einkauf", level: 1 }).waitFor();
+    assert.equal(await b.getByText("Haferflocken").count(), 0, "vor Bestätigung nichts gespeichert");
+    await b.goBack();
+    await b.getByRole("button", { name: "Übernehmen" }).click();
+    await b.getByText("Einkaufsliste: übernommen").waitFor();
+    await b.getByText("Übernommen", { exact: true }).waitFor();
+    await b.goto(`${BASE}/einkauf`);
+    await b.getByText("Haferflocken").first().waitFor();
+    await b.goBack();
+  });
+
+  await step("Assistent: Terminvorschlag verwerfen", async () => {
+    if (!aiConfigured) return;
+    await b.getByLabel("Frage an den Assistenten").fill("Trag Kinderarzt für Mia übermorgen 15 Uhr ein");
+    await b.getByRole("button", { name: "Senden" }).click();
+    await b.getByText(/Kinderarzt Mia · .*15:00–16:00 Uhr · Mia/).waitFor();
+    await b.getByRole("button", { name: "Verwerfen" }).click();
+    await b.getByText("Verworfen", { exact: true }).waitFor();
+    await shot(b, "39-assistent-desktop");
+    await b.getByRole("button", { name: "Verlauf anzeigen" }).click();
+    await b.getByRole("link", { name: /Was steht morgen an\?/ }).waitFor();
+    await b.keyboard.press("Escape");
+  });
+
+  await step("Dokumente: Rechnung per KI auslesen (nur Vorschlag fürs Formular)", async () => {
+    if (!aiConfigured) return;
+    await b.goto(`${BASE}/dokumente`);
+    await b.getByRole("button", { name: "Dokument", exact: true }).click();
+    await b.getByLabel("Datei auswählen").setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: pdf });
+    await b.getByRole("button", { name: "Mit KI auslesen" }).click();
+    await b.getByText("Vorschlag der KI eingetragen – bitte prüfen").waitFor();
+    assert.equal(aiRequests.at(-1).body.messages[0].content[0].type, "document");
+    assert.equal(await b.inputValue("#doc-title"), "Rechnung Kinderarzt");
+    assert.equal(await b.inputValue("#doc-kind"), "invoice");
+    assert.equal(await b.inputValue("#doc-amount"), "45,50");
+    assert.equal(await b.inputValue("#doc-due"), berlin(14));
+    await b.getByRole("button", { name: "Ablegen" }).click();
+    await b.getByText("„Rechnung Kinderarzt“ abgelegt").waitFor();
+  });
+
   await step("Dokumente, Kontakte und Fristen-Kachel auf dem iPhone", async () => {
     await a.goto(`${BASE}/`);
     await a.getByText("Fristen & Erinnerungen").first().waitFor();
@@ -651,6 +730,21 @@ try {
     await a.goto(`${BASE}/kontakte`);
     await a.getByText("Dr. Huber").waitFor();
     await shot(a, "38-kontakte-iphone");
+  });
+
+  await step("Assistent auf dem iPhone (Gespräche sind privat)", async () => {
+    await a.goto(`${BASE}/assistent`);
+    if (!aiConfigured) {
+      await a.getByText("noch nicht eingerichtet").waitFor();
+      return;
+    }
+    await a.getByRole("button", { name: "Verlauf anzeigen" }).click();
+    await a.getByText("Noch keine Gespräche.").waitFor();
+    await a.keyboard.press("Escape");
+    await shot(a, "40-assistent-leer-iphone");
+    await a.getByRole("button", { name: "Was steht morgen an?" }).click();
+    await a.getByText(/Morgen steht an:/).waitFor();
+    await shot(a, "41-assistent-iphone");
   });
 
   await step("Dunkelmodus", async () => {
@@ -669,4 +763,5 @@ try {
 } finally {
   for (const r of results) console.log(r.join("  "));
   await browser.close();
+  aiMock.close();
 }

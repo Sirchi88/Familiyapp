@@ -23,7 +23,97 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "budgets": {
+            "ai_actions": {
+                  Row: {
+                    "conversation_id": string,"created_at": string,"decided_at": string | null,"family_id": string,"id": string,"kind": string,"member_id": string,"message_id": string | null,"payload": NonNullable<Json>,"result_message": string | null,"status": string,"summary": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conversation_id": string,"created_at"?: string,"decided_at"?: string | null,"family_id": string,"id"?: string,"kind": string,"member_id": string,"message_id"?: string | null,"payload": NonNullable<Json>,"result_message"?: string | null,"status"?: string,"summary": string
+                  }
+                  Update: {
+                    "conversation_id"?: string,"created_at"?: string,"decided_at"?: string | null,"family_id"?: string,"id"?: string,"kind"?: string,"member_id"?: string,"message_id"?: string | null,"payload"?: NonNullable<Json>,"result_message"?: string | null,"status"?: string,"summary"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_actions_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_actions_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_actions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_actions_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "ai_messages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_conversations": {
+                  Row: {
+                    "created_at": string,"family_id": string,"id": string,"member_id": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"family_id": string,"id"?: string,"member_id": string,"title"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"family_id"?: string,"id"?: string,"member_id"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_conversations_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_conversations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ai_messages": {
+                  Row: {
+                    "content": string,"conversation_id": string,"created_at": string,"family_id": string,"id": string,"input_tokens": number | null,"output_tokens": number | null,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"conversation_id": string,"created_at"?: string,"family_id": string,"id"?: string,"input_tokens"?: number | null,"output_tokens"?: number | null,"role": string
+                  }
+                  Update: {
+                    "content"?: string,"conversation_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"input_tokens"?: number | null,"output_tokens"?: number | null,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_messages_conversation_id_fkey"
+      columns: ["conversation_id"]
+isOneToOne: false
+      referencedRelation: "ai_conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_messages_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"budgets": {
                   Row: {
                     "amount": number,"category_id": string,"created_at": string,"family_id": string,"id": string,"updated_at": string
                   }
@@ -263,14 +353,14 @@ isOneToOne: false
                   ]
                 },"families": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"latitude": number | null,"locale": string,"location_name": string | null,"longitude": number | null,"name": string,"state_code": string,"timezone": string,"updated_at": string
+                    "ai_daily_limit": number,"created_at": string,"created_by": string | null,"id": string,"latitude": number | null,"locale": string,"location_name": string | null,"longitude": number | null,"name": string,"state_code": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name": string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
+                    "ai_daily_limit"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name": string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name"?: string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
+                    "ai_daily_limit"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"latitude"?: number | null,"locale"?: string,"location_name"?: string | null,"longitude"?: number | null,"name"?: string,"state_code"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -969,6 +1059,9 @@ isOneToOne: false
           Functions: {
             "accept_invitation":
 { Args: { "p_code": string,"p_display_name": string }; Returns: string
+                           },
+"ai_requests_today":
+{ Args: { "p_family_id": string }; Returns: number
                            },
 "apply_packing_template":
 { Args: { "p_outing_id": string,"p_template_id": string }; Returns: number

@@ -20,9 +20,13 @@ E-Mails (Bestätigung, Passwort) landen lokal im Postfach-Viewer (Inbucket, Port
 ```bash
 npm run typecheck && npm run lint && npm test
 npm run test:db                     # pgTAP gegen die lokale Datenbank
-npm run build && npm start &        # App starten
-npm run test:e2e                    # Playwright (Chromium muss installiert sein)
+npm run build
+# App mit der KI-Test-Attrappe starten (keine echten KI-Anfragen, keine Kosten)
+ANTHROPIC_API_KEY=sk-ant-test-e2e ANTHROPIC_BASE_URL=http://127.0.0.1:4010 npm start &
+npm run test:e2e                    # Playwright; startet die Attrappe auf Port 4010 selbst
 ```
+
+Ohne diese beiden Variablen prüft der End-to-End-Test beim Assistenten nur den Hinweis „noch nicht eingerichtet“.
 
 Nach Schemaänderungen: neue Datei in `supabase/migrations/`, dann `npm run db:reset` und
 `npm run db:types`.
@@ -44,6 +48,19 @@ Nach Schemaänderungen: neue Datei in `supabase/migrations/`, dann `npm run db:r
 
 Secrets (KI, Google, Push) gehören ausschließlich in serverseitige Variablen ohne `NEXT_PUBLIC_`.
 
+### KI-Assistent einrichten (🔌 Anthropic)
+
+1. Auf **console.anthropic.com** ein Konto anlegen, Zahlungsmethode hinterlegen und unter
+   *Settings → Limits* ein monatliches Ausgabenlimit setzen (z. B. 10 €).
+2. Unter *API Keys* einen Schlüssel erstellen.
+3. Beim Hoster (z. B. Vercel → Project → Settings → Environment Variables) als
+   `ANTHROPIC_API_KEY` eintragen – **ohne** `NEXT_PUBLIC_`, nicht ins Repository, nicht in Chats.
+4. Neu deployen. Der Menüpunkt „Assistent“ ist danach nutzbar; ohne Schlüssel zeigt er einen Hinweis.
+
+Modell: Claude Opus 5.5 (`claude-opus-5-5`), mit automatischem Ausweichen auf ein anderes Modell,
+falls eine Anfrage abgelehnt wird. Kostenschutz: Tageslimit je Familie (Standard 60 Fragen,
+änderbar unter Einstellungen → Familie; 0 schaltet den Assistenten ab).
+
 ## Müllkalender (z. B. Landkreis Unterallgäu)
 
 Die App erfindet keine Abfuhrtermine. Den Abfuhrkalender für eure Straße auf der Website der
@@ -62,5 +79,6 @@ Kategorie „Müllabfuhr“. Ein erneuter Import aktualisiert die Termine ohne D
 | Rezeptseiten (z. B. Chefkoch) | Rezept-Import per Link | keine; nur öffentliche https-Adressen, DNS-Prüfung gegen interne Ziele | aktiv |
 | CSV-Datei aus dem Online-Banking | Optionaler Umsatzimport | keine; Datei wird im Browser gelesen, es gibt keine Bankverbindung | optional |
 | Google Maps (nur Links) | Ort anzeigen, Route starten | keine – es wird nur ein Link geöffnet, keine API | aktiv |
-| Anthropic Claude | KI-Assistent | `ANTHROPIC_API_KEY` | Phase 7 |
+| Anthropic Claude | KI-Assistent, Dokumente auslesen | `ANTHROPIC_API_KEY` (nur serverseitig) | aktiv, sobald Schlüssel hinterlegt |
+| Spracherkennung des Browsers | Spracheingabe im Assistenten | keine – läuft über den Browser (z. B. Apple/Google) | aktiv, wenn vom Browser unterstützt |
 | Google Calendar API | Kalender-Sync | OAuth-Client | Phase 8 |

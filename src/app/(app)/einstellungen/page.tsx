@@ -39,5 +39,5 @@ export default async function EinstellungenPage() {
     permissions = { matrix, overrides };
   }
 
-  return <SettingsPage profileName={ctx.profile.display_name} families={families} permissions={permissions} />;
+  return <SettingsPage profileName={ctx.profile.display_name} families={families} permissions={permissions} aiDailyLimit={ctx.family.ai_daily_limit} />;
 }

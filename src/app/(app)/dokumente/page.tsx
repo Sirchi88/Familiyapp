@@ -6,6 +6,7 @@ import { getFamilyContext } from "@/lib/family/context";
 import { hasAccess } from "@/lib/modules";
 import { formatPlainDate, todayIn } from "@/lib/dates";
 import { redirect } from "next/navigation";
+import { isAiConfigured } from "@/features/assistant/config";
 
 export const metadata: Metadata = { title: "Dokumente" };
 
@@ -24,6 +25,7 @@ export default async function DokumentePage() {
       documents={documents}
       today={formatPlainDate(todayIn(ctx.family.timezone))}
       contracts={contracts}
+      aiEnabled={isAiConfigured() && hasAccess(ctx.permissions.ai, "read") && hasAccess(ctx.permissions.documents, "write")}
       expenseCategories={categories.filter((c) => c.kind === "expense").map(({ id, name, key }) => ({ id, name, key }))}
     />
   );

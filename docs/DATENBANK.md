@@ -95,6 +95,19 @@ RLS: Dokumente über Modul `documents` (Kinder und Betreuung standardmäßig ohn
 lesend für `share_with_caregivers`. Kontakte lesen mit Modul `family` (Betreuung nur freigegebene), ändern mit
 Schreibrecht `family`. Storage-Policies spiegeln dieselben Regeln (`storage_family_id`, `is_family_caregiver`).
 
+## Umgesetzt (Phase 7) – `supabase/migrations/20261209090000_ai_assistant.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `ai_conversations` | Gespräche je Person (privat – auch Eltern sehen Gespräche der Kinder nicht). |
+| `ai_messages` | Sichtbare Fragen und Antworten (keine Werkzeug-Rohdaten), Token-Zählung. |
+| `ai_actions` | Vorschläge des Assistenten (Termin, Aufgabe, Einkauf, Essen, Ausgabe) mit Status offen/übernommen/verworfen/fehlgeschlagen. |
+| `families.ai_daily_limit` | Tageslimit an KI-Fragen je Familie (Standard 60). |
+
+Funktion `ai_requests_today` zählt die Fragen des Tages in der Zeitzone der Familie.
+`default_access` gibt Kindern und Betreuung jetzt Lesezugriff auf das Modul `ai` (bestehende Familien wurden angepasst).
+RLS: nur die eigene Person und nur mit Modulrecht `ai`. Trigger `assert_ai_consistency` verhindert fremde Verknüpfungen.
+
 ## Geplant
 
 | Phase | Tabellen |
@@ -102,7 +115,6 @@ Schreibrecht `family`. Storage-Policies spiegeln dieselben Regeln (`storage_fami
 | später (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
 | später | `trips`, `trip_bookings` (mehrtägige Urlaube) |
 | später | `challenges`, `rewards`, `reward_redemptions`, `points_ledger` (Belohnungen), `notifications` |
-| 7 | `ai_conversations`, `ai_messages`, `ai_action_logs` |
 | 8 | `calendar_integrations` (OAuth-Tokens verschlüsselt, nur serverseitig), `push_subscriptions`, `display_devices` (Wanddisplay-Token) |
 
 ### Verknüpfungen zwischen Modulen (Prozesse A–E)

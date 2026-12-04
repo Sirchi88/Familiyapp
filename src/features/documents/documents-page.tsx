@@ -30,7 +30,9 @@ export function DocumentsPage({
   today,
   contracts,
   expenseCategories,
+  aiEnabled = false,
 }: {
+  aiEnabled?: boolean;
   documents: DocumentView[];
   today: string;
   contracts: { id: string; name: string }[];
@@ -167,7 +169,7 @@ export function DocumentsPage({
       <Sheet open={sheet !== null} onOpenChange={(o) => !o && setSheet(null)}>
         {sheet?.mode === "form" && (
           <SheetContent title={sheet.doc ? "Dokument bearbeiten" : "Dokument ablegen"}>
-            <DocumentForm doc={sheet.doc} contracts={contracts} initialKind={sheet.kind} onDone={close} />
+            <DocumentForm doc={sheet.doc} contracts={contracts} initialKind={sheet.kind} aiEnabled={aiEnabled} onDone={close} />
           </SheetContent>
         )}
         {sheet?.mode === "detail" && (

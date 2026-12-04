@@ -106,16 +106,29 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Anhänge an Terminen, Geräte/Wartungen, Profilfotos | ⏳ | Storage ist jetzt vorhanden; bei Bedarf nachrüstbar |
 | Dokumentenerkennung (Text aus PDF/Foto lesen) | ⏳ 🔌 | Phase 7 mit KI |
 
-## Phase 7 – KI-Assistent, Sprache, Dokumentenerkennung, Automatisierungen ⏳ 🔌 (`ANTHROPIC_API_KEY`)
+## Phase 7 – KI-Assistent, Sprache, Dokumentenerkennung ✅ 🔌 (`ANTHROPIC_API_KEY`)
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Fragen zur Familie (Termine, Aufgaben, Essen, Einkauf, Finanzen, Dokumente, Ausflüge, Kontakte, Wetter) | ✅ | Liest nur über Werkzeuge mit den Rechten der fragenden Person (RLS); erfindet nichts |
+| Einträge vorschlagen: Termin, Aufgabe, Einkaufsartikel, Essensplan, Ausgabe | ✅ | Nichts wird ohne „Übernehmen“ gespeichert; Ausführung über die normalen, geprüften Aktionen; Überschneidungen werden genannt |
+| Dokumente auslesen (PDF/Foto → Titel, Art, Betrag, Fälligkeit) | ✅ | Nur Vorschlag fürs Formular; HEIC nicht unterstützt |
+| Spracheingabe | ✅ | Über die Spracherkennung des Browsers, sofern verfügbar |
+| Alle Rollen | ✅ | Kinder mit kindgerechten Regeln; jede Person sieht nur eigene Gespräche |
+| Kostenschutz | ✅ | Tageslimit je Familie (Einstellungen) |
+| Ohne Schlüssel | ✅ | Klarer Hinweis statt totem Knopf |
+| Automatisierungen (z. B. Wochenplan-Vorschlag jeden Sonntag) | ⏳ | Mit Push in Phase 8 |
+| Antworten live mitschreiben (Streaming) | ⏳ | Aktuell erscheint die Antwort vollständig nach kurzer Wartezeit |
+
 ## Phase 8 – Google-Kalender, PWA, Push, Wanddisplay, Smart Home ⏳ 🔌 (Google OAuth, VAPID)
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 6 |
+| Prüfung | Befehl | Stand Phase 7 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 155 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 165 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 51 Schritte |
+| Unit-Tests | `npm test` | ✅ 175 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 183 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 56 Schritte (KI gegen lokale Test-Attrappe) |
 | Produktions-Build | `npm run build` | ✅ |

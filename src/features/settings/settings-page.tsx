@@ -42,7 +42,9 @@ export function SettingsPage({
   profileName,
   families,
   permissions,
+  aiDailyLimit,
 }: {
+  aiDailyLimit: number;
   profileName: string;
   families: { id: string; name: string }[];
   permissions: { matrix: RoleMatrix; overrides: OverrideMap } | null;
@@ -103,6 +105,14 @@ export function SettingsPage({
                   </option>
                 ))}
               </Select>
+            </Field>
+            <Field
+              label="KI-Fragen pro Tag"
+              htmlFor="aiDailyLimit"
+              hint="Für die ganze Familie – schützt vor unerwarteten Kosten. 0 schaltet den Assistenten ab."
+              error={familyState.fieldErrors?.aiDailyLimit}
+            >
+              <Input id="aiDailyLimit" name="aiDailyLimit" type="number" inputMode="numeric" min={0} max={1000} defaultValue={aiDailyLimit} disabled={!canEditFamily} />
             </Field>
           </div>
           {canEditFamily && (
