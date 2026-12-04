@@ -58,5 +58,6 @@ Kategorie „Müllabfuhr“. Ein erneuter Import aktualisiert die Termine ohne D
 | iCal-Abos (z. B. Abfallwirtschaft) | Termine importieren | keine (nur https) | aktiv |
 | Rezeptseiten (z. B. Chefkoch) | Rezept-Import per Link | keine; nur öffentliche https-Adressen, DNS-Prüfung gegen interne Ziele | aktiv |
 | CSV-Datei aus dem Online-Banking | Optionaler Umsatzimport | keine; Datei wird im Browser gelesen, es gibt keine Bankverbindung | optional |
+| Google Maps (nur Links) | Ort anzeigen, Route starten | keine – es wird nur ein Link geöffnet, keine API | aktiv |
 | Anthropic Claude | KI-Assistent | `ANTHROPIC_API_KEY` | Phase 7 |
 | Google Calendar API | Kalender-Sync | OAuth-Client | Phase 8 |

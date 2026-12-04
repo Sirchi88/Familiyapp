@@ -349,6 +349,122 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"outings": {
+                  Row: {
+                    "calendar_event_id": string | null,"created_at": string,"created_by": string | null,"date": string | null,"end_time": string | null,"family_id": string,"id": string,"memory": string | null,"notes": string | null,"participant_ids": (string)[],"place_id": string | null,"rating": number | null,"start_time": string | null,"status": Database["public"]['Enums']["outing_status"],"title": string,"transaction_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "calendar_event_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string | null,"end_time"?: string | null,"family_id": string,"id"?: string,"memory"?: string | null,"notes"?: string | null,"participant_ids"?: (string)[],"place_id"?: string | null,"rating"?: number | null,"start_time"?: string | null,"status"?: Database["public"]['Enums']["outing_status"],"title": string,"transaction_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "calendar_event_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string | null,"end_time"?: string | null,"family_id"?: string,"id"?: string,"memory"?: string | null,"notes"?: string | null,"participant_ids"?: (string)[],"place_id"?: string | null,"rating"?: number | null,"start_time"?: string | null,"status"?: Database["public"]['Enums']["outing_status"],"title"?: string,"transaction_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "outings_calendar_event_id_fkey"
+      columns: ["calendar_event_id"]
+isOneToOne: false
+      referencedRelation: "calendar_events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outings_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outings_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "outings_transaction_id_fkey"
+      columns: ["transaction_id"]
+isOneToOne: false
+      referencedRelation: "transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"packing_items": {
+                  Row: {
+                    "created_at": string,"family_id": string,"id": string,"member_id": string | null,"name": string,"outing_id": string,"packed": boolean,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"family_id": string,"id"?: string,"member_id"?: string | null,"name": string,"outing_id": string,"packed"?: boolean,"sort"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"family_id"?: string,"id"?: string,"member_id"?: string | null,"name"?: string,"outing_id"?: string,"packed"?: boolean,"sort"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "packing_items_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packing_items_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packing_items_outing_id_fkey"
+      columns: ["outing_id"]
+isOneToOne: false
+      referencedRelation: "outings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"packing_template_items": {
+                  Row: {
+                    "family_id": string,"id": string,"name": string,"sort": number,"template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "family_id": string,"id"?: string,"name": string,"sort"?: number,"template_id": string
+                  }
+                  Update: {
+                    "family_id"?: string,"id"?: string,"name"?: string,"sort"?: number,"template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "packing_template_items_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "packing_template_items_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "packing_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"packing_templates": {
+                  Row: {
+                    "auto_apply": boolean,"created_at": string,"family_id": string,"id": string,"key": string | null,"name": string,"sort": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auto_apply"?: boolean,"created_at"?: string,"family_id": string,"id"?: string,"key"?: string | null,"name": string,"sort"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "auto_apply"?: boolean,"created_at"?: string,"family_id"?: string,"id"?: string,"key"?: string | null,"name"?: string,"sort"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "packing_templates_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"pantry_items": {
                   Row: {
                     "best_before": string | null,"category": string,"created_at": string,"family_id": string,"id": string,"location": Database["public"]['Enums']["pantry_location"],"min_quantity": number | null,"name": string,"notes": string | null,"product_id": string | null,"quantity": number | null,"unit": string | null,"updated_at": string
@@ -372,6 +488,26 @@ isOneToOne: false
       columns: ["product_id"]
 isOneToOne: false
       referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"places": {
+                  Row: {
+                    "address": string | null,"category": string,"cost_note": string | null,"created_at": string,"created_by": string | null,"distance_km": number | null,"drive_minutes": number | null,"family_id": string,"favorite": boolean,"id": string,"min_age": number | null,"name": string,"notes": string | null,"opening_note": string | null,"setting": Database["public"]['Enums']["place_setting"],"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"category"?: string,"cost_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"distance_km"?: number | null,"drive_minutes"?: number | null,"family_id": string,"favorite"?: boolean,"id"?: string,"min_age"?: number | null,"name": string,"notes"?: string | null,"opening_note"?: string | null,"setting"?: Database["public"]['Enums']["place_setting"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "address"?: string | null,"category"?: string,"cost_note"?: string | null,"created_at"?: string,"created_by"?: string | null,"distance_km"?: number | null,"drive_minutes"?: number | null,"family_id"?: string,"favorite"?: boolean,"id"?: string,"min_age"?: number | null,"name"?: string,"notes"?: string | null,"opening_note"?: string | null,"setting"?: Database["public"]['Enums']["place_setting"],"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "places_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
       referencedColumns: ["id"]
     }
                   ]
@@ -770,6 +906,9 @@ isOneToOne: false
             "accept_invitation":
 { Args: { "p_code": string,"p_display_name": string }; Returns: string
                            },
+"apply_packing_template":
+{ Args: { "p_outing_id": string,"p_template_id": string }; Returns: number
+                           },
 "book_recurring":
 { Args: { "p_family_id": string,"p_until"?: string }; Returns: number
                            },
@@ -803,6 +942,9 @@ isOneToOne: false
 "is_family_member":
 { Args: { "p_family_id": string }; Returns: boolean
                            },
+"is_place_category":
+{ Args: { "p": string }; Returns: boolean
+                           },
 "is_product_category":
 { Args: { "p": string }; Returns: boolean
                            },
@@ -831,10 +973,13 @@ isOneToOne: false
                            },
 "seed_finance_defaults":
 { Args: { "p_family_id": string }; Returns: undefined
+                           },
+"seed_packing_defaults":
+{ Args: { "p_family_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","meal_slot": "breakfast"|"lunch"|"dinner"|"snack","money_kind": "expense"|"income","pantry_location": "fridge"|"freezer"|"pantry"|"cellar"|"other","payment_interval": "monthly"|"quarterly"|"halfyearly"|"yearly","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
+            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","meal_slot": "breakfast"|"lunch"|"dinner"|"snack","money_kind": "expense"|"income","outing_status": "idea"|"planned"|"done"|"cancelled","pantry_location": "fridge"|"freezer"|"pantry"|"cellar"|"other","payment_interval": "monthly"|"quarterly"|"halfyearly"|"yearly","place_setting": "indoor"|"outdoor"|"mixed","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -954,7 +1099,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"meal_slot": ["breakfast", "lunch", "dinner", "snack"],"money_kind": ["expense", "income"],"pantry_location": ["fridge", "freezer", "pantry", "cellar", "other"],"payment_interval": ["monthly", "quarterly", "halfyearly", "yearly"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
+            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"meal_slot": ["breakfast", "lunch", "dinner", "snack"],"money_kind": ["expense", "income"],"outing_status": ["idea", "planned", "done", "cancelled"],"pantry_location": ["fridge", "freezer", "pantry", "cellar", "other"],"payment_interval": ["monthly", "quarterly", "halfyearly", "yearly"],"place_setting": ["indoor", "outdoor", "mixed"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
           }
         }
 } as const

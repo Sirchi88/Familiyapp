@@ -8,6 +8,9 @@ import { loadMealPlan } from "@/features/meals/data";
 import { loadPantry, loadShoppingItems } from "@/features/shopping/data";
 import { expiryStatus, isLow } from "@/features/shopping/pantry-status";
 import { loadBudgetSummary } from "@/features/finance/data";
+import { loadHomeForecast, loadOutings, loadPlaces } from "@/features/outings/data";
+import { PLACE_CATEGORY_EMOJI } from "@/features/outings/places";
+import { weatherHint } from "@/features/outings/weather-advice";
 import { monthLabel, monthRange } from "@/features/finance/contracts";
 import { getFamilyContext } from "@/lib/family/context";
 import { formatPlainDate, todayIn } from "@/lib/dates";
@@ -47,7 +50,7 @@ export default async function DashboardPage() {
   const todayDate = todayIn(ctx.family.timezone);
   const today = formatPlainDate(todayDate);
   const month = today.slice(0, 7);
-  const [events, tasks, meals, shopping, budget] = await Promise.all([
+  const [events, tasks, meals, shopping, budget, activities] = await Promise.all([
     hasAccess(ctx.permissions.calendar, "read")
       ? Promise.all([loadOccurrences(ctx, todayDate, addDays(todayDate, 7)), loadCategories(ctx)]).then(([occurrences, categories]) => ({
           today,
@@ -87,7 +90,34 @@ export default async function DashboardPage() {
           budget: s.budget,
         }))
       : null,
+    hasAccess(ctx.permissions.trips, "read")
+      ? Promise.all([loadOutings(ctx), loadPlaces(ctx), loadHomeForecast(ctx)]).then(([outings, places, forecast]) => {
+          const placeById = new Map(places.map((p) => [p.id, p]));
+          return {
+            today,
+            ideas: outings.filter((o) => o.status === "idea").length,
+            upcoming: outings
+              .filter((o) => o.status === "planned" && o.date !== null && o.date >= today)
+              .slice(0, 3)
+              .map((o) => {
+                const place = o.placeId ? placeById.get(o.placeId) : undefined;
+                const w = forecast?.days.find((d) => d.date === o.date);
+                return {
+                  id: o.id,
+                  title: o.title,
+                  date: o.date!,
+                  startTime: o.startTime,
+                  emoji: place ? PLACE_CATEGORY_EMOJI[place.category] : "📍",
+                  packed: o.packed,
+                  packTotal: o.packTotal,
+                  weatherIcon: w?.icon ?? null,
+                  hint: w ? weatherHint(w, place?.setting ?? null) : null,
+                };
+              }),
+          };
+        })
+      : null,
   ]);
 
-  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} budget={budget} />;
+  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} budget={budget} activities={activities} />;
 }

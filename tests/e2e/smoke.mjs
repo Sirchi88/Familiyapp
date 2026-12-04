@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1–4).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–5).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -79,7 +79,7 @@ try {
 
   await step("Dashboard anpassen: Kachel ausblenden wird gespeichert", async () => {
     await a.getByRole("button", { name: "Dashboard anpassen" }).click();
-    await a.getByText("Folgt mit weiteren Modulen").waitFor();
+    await a.getByRole("switch", { name: "Familienaktivitäten anzeigen" }).waitFor();
     await shot(a, "04-dashboard-anpassen-iphone");
     await a.getByRole("switch", { name: "Familie anzeigen" }).click();
     await a.waitForTimeout(800);
@@ -95,8 +95,8 @@ try {
 
   await step("Geplante Bereiche sind gekennzeichnet (kein toter Button)", async () => {
     await a.getByRole("button", { name: "Mehr" }).click();
-    await a.getByRole("button", { name: /Ausflüge/ }).click();
-    await a.getByText("Ausflüge wird in Phase 5 umgesetzt.").waitFor();
+    await a.getByRole("button", { name: /Assistent/ }).click();
+    await a.getByText("Assistent wird in Phase 7 umgesetzt.").waitFor();
     await a.keyboard.press("Escape");
   });
 
@@ -445,6 +445,98 @@ try {
     await b.getByRole("button", { name: "Tabelle" }).click();
     await b.getByRole("columnheader", { name: "Saldo" }).waitFor();
     await shot(b, "26-finanzen-desktop");
+  });
+
+  // --- Phase 5: Ausflüge, Orte, Packlisten -------------------------------------
+  const tripDate = berlin(3);
+
+  await step("Ausflüge: Ort speichern mit Google-Maps-Link", async () => {
+    await b.goto(`${BASE}/ausfluege?tab=orte`);
+    await b.getByText("Noch keine Orte gespeichert").waitFor();
+    await b.getByRole("button", { name: "Ersten Ort speichern" }).click();
+    await b.fill("#place-name", "Wildpark Testwald");
+    await b.selectOption("#place-category", "animals");
+    await b.fill("#place-address", "Waldweg 1, Mindelheim");
+    await b.fill("#place-drive", "25");
+    await b.fill("#place-website", "keine-url");
+    await b.getByRole("button", { name: "Ort speichern" }).click();
+    await b.getByRole("alert").getByText("Bitte eine gültige Webadresse (https://…) eingeben.").waitFor();
+    await b.fill("#place-website", "");
+    await b.getByRole("button", { name: "Ort speichern" }).click();
+    await b.getByText("Wildpark Testwald gespeichert").waitFor();
+    const href = await b.getByRole("link", { name: "Wildpark Testwald in Google Maps öffnen (externe Seite)" }).getAttribute("href");
+    assert.equal(href, "https://www.google.com/maps/search/?api=1&query=Wildpark%20Testwald%2C%20Waldweg%201%2C%20Mindelheim");
+    await b.getByText("25 Min.").waitFor();
+  });
+
+  await step("Ausflüge: planen → Kalender + Packliste aus Vorlagen", async () => {
+    await b.getByRole("button", { name: "Planen" }).click();
+    assert.equal(await b.locator("#outing-place option:checked").textContent(), "🐐 Wildpark Testwald");
+    await b.getByRole("button", { name: "Ausflug planen" }).click();
+    await b.getByRole("alert").getByText("Für einen geplanten Ausflug bitte ein Datum wählen.").waitFor();
+    await b.fill("#outing-date", tripDate);
+    await b.fill("#outing-start", "10:00");
+    await b.getByRole("button", { name: "Ausflug planen" }).click();
+    await b.getByText("Ausflug geplant · im Kalender eingetragen · Packliste mit 17 Sachen").waitFor();
+    await b.waitForURL(/\/ausfluege\/[0-9a-f-]{36}$/);
+    await b.getByRole("heading", { name: "Wildpark Testwald", level: 1 }).waitFor();
+    await b.getByText("0 von 17 eingepackt").waitFor();
+    await b.getByText("Steht im Familienkalender").waitFor();
+  });
+
+  await step("Packliste: abhaken, ergänzen, Vorlage übernehmen", async () => {
+    await b.getByRole("checkbox", { name: "Trinkflaschen eingepackt" }).click();
+    await b.getByText("1 von 17 eingepackt").waitFor();
+    await b.getByLabel("Zur Packliste hinzufügen", { exact: true }).first().fill("Sandspielzeug, Sonnencreme");
+    await b.getByRole("button", { name: "Zur Packliste hinzufügen" }).click();
+    await b.getByText("Sandspielzeug hinzugefügt").waitFor();
+    await b.getByLabel("Vorlage").selectOption({ label: "Schwimmbad & Badesee" });
+    await b.getByRole("button", { name: "Vorlage übernehmen" }).click();
+    await b.getByText("7 Sachen übernommen").waitFor();
+    await b.getByText("1 von 25 eingepackt").waitFor();
+    await shot(b, "30-ausflug-detail-desktop");
+  });
+
+  await step("Kalender zeigt den Ausflug", async () => {
+    await b.goto(`${BASE}/kalender?ansicht=woche&datum=${tripDate}`);
+    await b.getByText("Ausflug: Wildpark Testwald").first().waitFor();
+  });
+
+  await step("Ausflüge: Idee merken und als erlebt bewerten (Kosten → Finanzen)", async () => {
+    await b.goto(`${BASE}/ausfluege`);
+    await b.getByText("Für Wettertipps zu Ausflügen den Wohnort festlegen.").waitFor();
+    await b.getByRole("button", { name: "Ausflug", exact: true }).click();
+    await b.getByRole("radio", { name: "Als Idee merken" }).click();
+    await b.fill("#outing-title", "Radtour zum Weiher");
+    await b.getByRole("button", { name: "Idee merken" }).click();
+    await b.getByText(/^Idee gemerkt/).waitFor();
+    await b.getByRole("heading", { name: "Radtour zum Weiher", level: 1 }).waitFor();
+    await b.getByRole("button", { name: "Erlebt" }).click();
+    await b.getByRole("radio", { name: "5 von 5 Sternen" }).click();
+    await b.fill("#complete-memory", "Enten gefüttert und Eis gegessen");
+    await b.fill("#complete-cost", "24");
+    await b.getByRole("button", { name: "Als erlebt speichern" }).click();
+    await b.getByText("Schön war’s! · 24,00 € unter Freizeit gebucht").waitFor();
+    await b.goto(`${BASE}/ausfluege?tab=erlebt`);
+    await b.getByText("„Enten gefüttert und Eis gegessen“").waitFor();
+    await b.goto(`${BASE}/finanzen?tab=buchungen`);
+    await b.getByText("Ausflug: Radtour zum Weiher").waitFor();
+  });
+
+  await step("Ausflüge auf dem iPhone + Dashboard-Kachel", async () => {
+    await a.goto(`${BASE}/ausfluege`);
+    await a.getByText("Wildpark Testwald").first().waitFor();
+    await shot(a, "31-ausfluege-iphone");
+    await a.getByText("Wildpark Testwald").first().click();
+    await a.getByText("1 von 25 eingepackt").waitFor();
+    await shot(a, "32-ausflug-detail-iphone");
+    await a.goto(`${BASE}/ausfluege?tab=packlisten`);
+    await a.getByText("Mit Kleinkind").waitFor();
+    await a.goto(`${BASE}/`);
+    await a.getByText("Familienaktivitäten").first().waitFor();
+    await a.getByRole("link", { name: /^Wildpark Testwald/ }).waitFor();
+    await a.getByRole("link", { name: /Ausflug: Wildpark/ }).waitFor();
+    await shot(a, "33-dashboard-ausflug-iphone");
   });
 
   await step("Dashboard: Essens- und Einkaufskachel (iPhone)", async () => {

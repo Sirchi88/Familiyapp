@@ -68,12 +68,25 @@ Funktion `book_recurring` bucht fällige Fixkosten (nur mit Schreibrecht, idempo
 Trigger `assert_same_family_finance` verhindert familienübergreifende Verknüpfungen.
 RLS: alle Tabellen über Modul `finance` (Kinder/Betreuung standardmäßig ohne Zugriff).
 
+## Umgesetzt (Phase 5) – `supabase/migrations/20261207090000_outings.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `places` | Ausflugsziele der Familie (Art, drinnen/draußen, Adresse, eigene Angaben zu Anfahrt/Preisen/Öffnungszeiten, Favorit). |
+| `outings` | Ausflüge: Idee → geplant → erlebt/abgesagt; Teilnehmende, Bewertung, Erinnerung; Verweis auf Kalendertermin und Buchung. |
+| `packing_templates`, `packing_template_items` | Packlisten-Vorlagen (Startvorlagen je Familie, `auto_apply`). |
+| `packing_items` | Packliste je Ausflug (eingepackt ja/nein). |
+
+Funktion `apply_packing_template` übernimmt eine Vorlage ohne Duplikate.
+Trigger `assert_same_family_outings` verhindert familienübergreifende Verknüpfungen (Ort, Termin, Buchung, Teilnehmende).
+RLS: alles über Modul `trips` (Kinder lesend, Betreuung standardmäßig ohne Zugriff).
+
 ## Geplant
 
 | Phase | Tabellen |
 |---|---|
 | 6 (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
-| 5 | `trips`, `trip_destinations`, `trip_activities`, `trip_bookings`, `outings`, `saved_places`, `packing_lists`, `packing_items` |
+| später | `trips`, `trip_bookings` (mehrtägige Urlaube) |
 | 6 | `documents` (Storage-Bucket, privat, signierte URLs), `contacts`, `family_notes`, `memories`, `photos`, `notifications`, `reminders`, `challenges`, `rewards`, `reward_redemptions`, `points_ledger` |
 | 7 | `ai_conversations`, `ai_messages`, `ai_action_logs` |
 | 8 | `calendar_integrations` (OAuth-Tokens verschlüsselt, nur serverseitig), `push_subscriptions`, `display_devices` (Wanddisplay-Token) |
@@ -83,5 +96,5 @@ RLS: alle Tabellen über Modul `finance` (Kinder/Betreuung standardmäßig ohne 
 - `meals.recipe_id → recipes`, `recipe_ingredients.product_id → products`,
   `shopping_items.source_meal_id`, `pantry_items.product_id` → Prozess A (Essen → Einkauf → Vorrat).
 - `tasks.source_event_id → calendar_events` → Prozess B (Folgeaufgaben).
-- `trips.calendar_event_id`, `transactions.trip_id`, `packing_lists.trip_id|outing_id` → Prozesse C/D.
+- `outings.calendar_event_id`, `outings.transaction_id`, `packing_items.outing_id` → Prozesse C/D.
 - `transactions.category_id`, `budgets`, `recurring_payments`, `transactions.store_id` (Einkauf → Ausgabe) → Prozess E.

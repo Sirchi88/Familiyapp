@@ -31,6 +31,7 @@ import { EventsTile, type EventsTileData } from "./tiles/events-tile";
 import { MealsTile, type MealsTileData } from "./tiles/meals-tile";
 import { ShoppingTile, type ShoppingTileData } from "./tiles/shopping-tile";
 import { BudgetTile, type BudgetTileData } from "./tiles/budget-tile";
+import { ActivitiesTile, type ActivitiesTileData } from "./tiles/activities-tile";
 import { TasksTile, type TasksTileData } from "./tiles/tasks-tile";
 import { FamilyTile } from "./tiles/family-tile";
 import { SetupTile, type SetupStep } from "./tiles/setup-tile";
@@ -47,6 +48,7 @@ export function Dashboard({
   meals,
   shopping,
   budget,
+  activities,
 }: {
   initialLayout: TileState[];
   setupSteps: SetupStep[];
@@ -55,6 +57,7 @@ export function Dashboard({
   meals: MealsTileData | null;
   shopping: ShoppingTileData | null;
   budget: BudgetTileData | null;
+  activities: ActivitiesTileData | null;
 }) {
   const { me, family, permissions } = useFamily();
   const toast = useToast();
@@ -133,6 +136,7 @@ export function Dashboard({
               {def.id === "meals" && meals && <MealsTile data={meals} />}
               {def.id === "shopping" && shopping && <ShoppingTile data={shopping} />}
               {def.id === "budget" && budget && <BudgetTile data={budget} />}
+              {def.id === "activities" && activities && <ActivitiesTile data={activities} />}
             </div>
           ))}
         </div>

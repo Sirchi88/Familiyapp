@@ -74,18 +74,33 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Taschengeld | ⏳ | Laut Rückmeldung später (Kinder noch zu klein) |
 | Bankanbindung (PSD2/FinTS) | ⏳ 🔌 | Bewusst nicht umgesetzt – keine vorgetäuschte Bankverbindung |
 
-## Phase 5 – Urlaub, Ausflüge, Karten, Wetter ⏳ 🔌 (Karten-/Orts-API)
+## Phase 5 – Ausflüge, Orte, Packlisten, Wetter ✅
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Lieblingsorte in der Umgebung (Art, drinnen/draußen, Adresse, Anfahrt, ab Alter, Preise, Öffnungszeiten, Notizen, Favorit) | ✅ | Anfahrt, Preise und Öffnungszeiten sind eigene Angaben – nichts wird erfunden |
+| Google Maps: Ort anzeigen und Route starten | ✅ | Reiner Link (kein API-Schlüssel, keine Datenübertragung durch die App) |
+| Ausflug planen (Datum, Uhrzeit, wer kommt mit) oder als Idee merken | ✅ | |
+| Prozess C: Ausflug → Familienkalender | ✅ | Optional; Änderungen/Löschen werden übernommen |
+| Packliste je Ausflug mit Vorlagen | ✅ | 4 Startvorlagen (Tagesausflug, Mit Kleinkind, Schwimmbad, Wandern), frei änderbar; „automatisch übernehmen“ |
+| Wetter-Check für die nächsten 7 Tage | ✅ | Vorhersage am Wohnort (Open-Meteo); passende Orte je nach Wetter (drinnen/draußen) |
+| Erlebt: Bewertung, Erinnerung | ✅ | |
+| Prozess D: Ausflugskosten → Haushaltsbuch | ✅ | Optional, Kategorie „Freizeit & Ausflüge“ |
+| Dashboard-Kachel „Familienaktivitäten“ | ✅ | |
+| Karte mit Entfernungen/Fahrzeiten, Ortssuche | ⏳ 🔌 | Laut Rückmeldung nicht gewünscht (Variante „nur Link zu Google Maps“) |
+| Mehrtägige Urlaube (Unterkunft, Buchungen, Reisebudget) | ⏳ | Schwerpunkt aktuell Tagesausflüge |
+
 ## Phase 6 – Dokumente, Organisation, Erinnerungen, Familiengedächtnis ⏳
 ## Phase 7 – KI-Assistent, Sprache, Dokumentenerkennung, Automatisierungen ⏳ 🔌 (`ANTHROPIC_API_KEY`)
 ## Phase 8 – Google-Kalender, PWA, Push, Wanddisplay, Smart Home ⏳ 🔌 (Google OAuth, VAPID)
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 4 |
+| Prüfung | Befehl | Stand Phase 5 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 130 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 117 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 40 Schritte |
+| Unit-Tests | `npm test` | ✅ 139 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 139 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 46 Schritte |
 | Produktions-Build | `npm run build` | ✅ |
