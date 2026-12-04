@@ -36,6 +36,8 @@ Nach Schemaänderungen: neue Datei in `supabase/migrations/`, dann `npm run db:r
 
 ## Produktion (Supabase Cloud + z. B. Vercel)
 
+**Ausführliche Anleitung ohne Vorkenntnisse:** [ANLEITUNG.md](ANLEITUNG.md)
+
 1. Projekt auf supabase.com anlegen (Region EU, z. B. Frankfurt).
 2. Datenbank einrichten – **eine** der beiden Varianten:
    - Ohne Kommandozeile: Supabase Dashboard → SQL Editor → Inhalt jeder Datei aus
