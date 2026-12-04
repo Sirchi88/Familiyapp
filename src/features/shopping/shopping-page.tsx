@@ -20,6 +20,8 @@ import { formatQuantity } from "@/lib/quantities";
 import { cn } from "@/lib/utils";
 import { dayLabel } from "@/features/calendar/view-utils";
 import { adjustPantry, finishShopping, quickAddItem, restockLowPantry, toggleItem } from "./actions";
+import { recordShoppingExpense } from "@/features/finance/actions";
+import { parseAmount } from "@/lib/money";
 import type { PantryItemView, ProductSuggestion, ShoppingItemView, StoreView } from "./data";
 import { ItemForm } from "./item-form";
 import { PantryForm } from "./pantry-form";
@@ -117,7 +119,7 @@ export function ShoppingPage({ tab, today, items, stores, pantry, suggestions }:
         )}
         {sheet?.mode === "finish" && (
           <SheetContent title="Einkauf abschließen">
-            <FinishShopping count={items.filter((i) => i.checked).length} onDone={close} />
+            <FinishShopping count={items.filter((i) => i.checked).length} stores={stores} canRecordExpense={hasAccess(permissions.finance, "write")} onDone={close} />
           </SheetContent>
         )}
         {sheet?.mode === "pantry" && (
@@ -362,9 +364,12 @@ function LowStockBanner({ low }: { low: PantryItemView[] }) {
   );
 }
 
-function FinishShopping({ count, onDone }: { count: number; onDone: () => void }) {
+function FinishShopping({ count, stores, canRecordExpense, onDone }: { count: number; stores: StoreView[]; canRecordExpense: boolean; onDone: () => void }) {
   const toast = useToast();
   const [toPantry, setToPantry] = useState(true);
+  const [amount, setAmount] = useState("");
+  const [storeId, setStoreId] = useState("");
+  const [amountError, setAmountError] = useState<string>();
   const [pending, start] = useTransition();
   return (
     <div className="grid gap-4">
@@ -378,18 +383,64 @@ function FinishShopping({ count, onDone }: { count: number; onDone: () => void }
         </span>
         <Switch checked={toPantry} onCheckedChange={setToPantry} aria-label="In den Vorrat übernehmen" />
       </label>
+      {canRecordExpense && (
+        <div className="grid gap-2 rounded-lg bg-surface-2 px-4 py-3">
+          <label htmlFor="finish-amount" className="text-[15px] font-medium">
+            Betrag im Haushaltsbuch erfassen <span className="font-normal text-fg-muted">(optional)</span>
+          </label>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <div className="relative">
+              <Input
+                id="finish-amount"
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => {
+                  setAmount(e.target.value.replace(/[^\d.,]/g, ""));
+                  setAmountError(undefined);
+                }}
+                placeholder="Bon-Summe, z. B. 54,30"
+                className="bg-surface pr-8 tabular-nums"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-fg-muted" aria-hidden>
+                €
+              </span>
+            </div>
+            {stores.length > 0 && (
+              <select aria-label="Markt" value={storeId} onChange={(e) => setStoreId(e.target.value)} className="h-11 rounded-md border border-border bg-surface px-2 text-[15px]">
+                <option value="">Markt</option>
+                {stores.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {amountError ? (
+            <p className="text-[13px] text-danger" role="alert">
+              {amountError}
+            </p>
+          ) : (
+            <p className="text-[13px] text-fg-muted">Wird als Ausgabe „Lebensmittel“ gebucht und zählt fürs Monatsbudget.</p>
+          )}
+        </div>
+      )}
       <Button
         loading={pending}
-        onClick={() =>
+        onClick={() => {
+          const value = amount.trim() ? parseAmount(amount) : null;
+          if (amount.trim() && (value === null || value <= 0)) return setAmountError("Bitte einen gültigen Betrag eingeben.");
           start(async () => {
             const res = await finishShopping(toPantry);
-            if (res.error) toast(res.error, "error");
-            else {
-              toast(res.message ?? "Erledigt");
-              onDone();
-            }
-          })
-        }
+            if (res.error) return toast(res.error, "error");
+            if (value !== null) {
+              const exp = await recordShoppingExpense({ amount: value, storeId: storeId || null });
+              if (exp.error) toast(`Einkauf abgeschlossen, Betrag aber nicht erfasst: ${exp.error}`, "error");
+              else toast(`${res.message ?? "Erledigt"} · ${exp.message}`);
+            } else toast(res.message ?? "Erledigt");
+            onDone();
+          });
+        }}
       >
         Abschließen
       </Button>

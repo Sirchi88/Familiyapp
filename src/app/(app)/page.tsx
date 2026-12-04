@@ -7,6 +7,8 @@ import { loadOpenTasks, loadRooms } from "@/features/household/data";
 import { loadMealPlan } from "@/features/meals/data";
 import { loadPantry, loadShoppingItems } from "@/features/shopping/data";
 import { expiryStatus, isLow } from "@/features/shopping/pantry-status";
+import { loadBudgetSummary } from "@/features/finance/data";
+import { monthLabel, monthRange } from "@/features/finance/contracts";
 import { getFamilyContext } from "@/lib/family/context";
 import { formatPlainDate, todayIn } from "@/lib/dates";
 import { addDays } from "@/lib/recurrence";
@@ -44,7 +46,8 @@ export default async function DashboardPage() {
   // Kacheldaten nur laden, wenn das jeweilige Modul lesbar ist
   const todayDate = todayIn(ctx.family.timezone);
   const today = formatPlainDate(todayDate);
-  const [events, tasks, meals, shopping] = await Promise.all([
+  const month = today.slice(0, 7);
+  const [events, tasks, meals, shopping, budget] = await Promise.all([
     hasAccess(ctx.permissions.calendar, "read")
       ? Promise.all([loadOccurrences(ctx, todayDate, addDays(todayDate, 7)), loadCategories(ctx)]).then(([occurrences, categories]) => ({
           today,
@@ -75,7 +78,16 @@ export default async function DashboardPage() {
           expiring: pantry.filter((p) => expiryStatus(p.bestBefore, today) !== null).length,
         }))
       : null,
+    hasAccess(ctx.permissions.finance, "read")
+      ? loadBudgetSummary(ctx, month).then((s) => ({
+          monthLabel: monthLabel(month, { month: "long" }),
+          monthProgress: Number(today.slice(8, 10)) / Number(monthRange(month).to.slice(8, 10)),
+          expense: s.expense,
+          income: s.income,
+          budget: s.budget,
+        }))
+      : null,
   ]);
 
-  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} />;
+  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} budget={budget} />;
 }

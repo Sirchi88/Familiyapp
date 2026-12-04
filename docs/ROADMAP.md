@@ -56,7 +56,24 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | „Was kann ich mit dem Vorrat kochen?“ | ✅ | Rezeptfilter nach vorhandenen Zutaten |
 | Ernährungsvorlieben/Allergien | ⏳ | Laut Rückmeldung aktuell nicht benötigt |
 | Nährwerte, Preise | ⏳ | Keine verlässliche Datenquelle ohne externen Dienst – nicht erfunden |
-## Phase 4 – Finanzen, Budgets, Statistiken ⏳
+
+## Phase 4 – Finanzen, Budgets, Statistiken ✅
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Haushaltsbuch: Ausgaben/Einnahmen erfassen, bearbeiten, suchen, filtern | ✅ | Pro Monat, mit Kategorie, Empfänger, Familienmitglied |
+| Standardkategorien (Lebensmittel, Drogerie, Wohnen, Energie, Mobilität …) | ✅ | Werden für jede Familie angelegt |
+| Monatsbudget je Kategorie (vor allem Lebensmittel) | ✅ | Ampel mit Symbol + Text, Markierung „Monatsfortschritt“; Dashboard-Kachel |
+| Prozess Einkauf → Finanzen | ✅ | Beim Abschließen des Einkaufs optional Bon-Summe erfassen → Ausgabe „Lebensmittel“ |
+| Fixkosten & Verträge (monatlich … jährlich) | ✅ | Fällige Zahlungen werden nur per Klick gebucht, ohne Duplikate |
+| Kündigungsfristen-Warnung | ✅ | Warnung 45 bzw. 14 Tage vor Ablauf der Frist (Übersicht + Liste) |
+| Sparziele mit Ein-/Auszahlung und „pro Monat nötig“ | ✅ | |
+| Auswertung: Einnahmen/Ausgaben/Saldo, Ausgaben nach Kategorie, 6-Monats-Verlauf | ✅ | Diagrammfarben auf Farbfehlsichtigkeit geprüft; Tabellenansicht |
+| CSV-Import aus dem Online-Banking (optional) | ✅ | Keine Bankverbindung; Spalten automatisch erkannt, Kategorien vorgeschlagen, alles vor dem Import prüfbar; Duplikate werden erkannt |
+| Rechte | ✅ | Kinder und Betreuung sehen standardmäßig keine Finanzen (DB-seitig per RLS) |
+| Taschengeld | ⏳ | Laut Rückmeldung später (Kinder noch zu klein) |
+| Bankanbindung (PSD2/FinTS) | ⏳ 🔌 | Bewusst nicht umgesetzt – keine vorgetäuschte Bankverbindung |
+
 ## Phase 5 – Urlaub, Ausflüge, Karten, Wetter ⏳ 🔌 (Karten-/Orts-API)
 ## Phase 6 – Dokumente, Organisation, Erinnerungen, Familiengedächtnis ⏳
 ## Phase 7 – KI-Assistent, Sprache, Dokumentenerkennung, Automatisierungen ⏳ 🔌 (`ANTHROPIC_API_KEY`)
@@ -64,11 +81,11 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 3 |
+| Prüfung | Befehl | Stand Phase 4 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 92 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 91 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 33 Schritte |
+| Unit-Tests | `npm test` | ✅ 130 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 117 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 40 Schritte |
 | Produktions-Build | `npm run build` | ✅ |

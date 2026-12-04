@@ -44,6 +44,10 @@
   --accent-ai: #8b5cf6;
   --accent-documents: #64748b;
 
+  /* Diagramme (geprüft auf Farbfehlsichtigkeit, siehe docs/ROADMAP.md) */
+  --chart-income: #257de0;
+  --chart-expense: #f47230;
+
   --shadow-card: 0 1px 2px rgb(16 18 22 / 0.04), 0 2px 8px rgb(16 18 22 / 0.04);
   --shadow-pop: 0 10px 30px rgb(16 18 22 / 0.12), 0 2px 6px rgb(16 18 22 / 0.06);
 
@@ -81,6 +85,9 @@
   --accent-ai: #a78bfa;
   --accent-documents: #94a3b8;
 
+  --chart-income: #338ced;
+  --chart-expense: #e76624;
+
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
 
@@ -105,6 +112,8 @@
   --color-danger: var(--danger);
 
   --color-accent-dashboard: var(--accent-dashboard);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
   --color-accent-calendar: var(--accent-calendar);
   --color-accent-meals: var(--accent-meals);
   --color-accent-household: var(--accent-household);

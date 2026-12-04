@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1–3).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–4).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -95,8 +95,8 @@ try {
 
   await step("Geplante Bereiche sind gekennzeichnet (kein toter Button)", async () => {
     await a.getByRole("button", { name: "Mehr" }).click();
-    await a.getByRole("button", { name: /Finanzen/ }).click();
-    await a.getByText("Finanzen wird in Phase 4 umgesetzt.").waitFor();
+    await a.getByRole("button", { name: /Ausflüge/ }).click();
+    await a.getByText("Ausflüge wird in Phase 5 umgesetzt.").waitFor();
     await a.keyboard.press("Escape");
   });
 
@@ -255,7 +255,8 @@ try {
     await b.keyboard.press("Escape");
     for (const [t, name] of [["2 kg Kartoffeln", "Kartoffeln"], ["Milch", "Milch"]]) {
       await b.getByLabel("Artikel hinzufügen").fill(t);
-      await b.getByLabel("Artikel hinzufügen").press("Enter");
+      // Button statt Enter: Bei offener Autovervollständigung übernimmt Enter nur den Vorschlag
+      await b.getByRole("button", { name: "Hinzufügen", exact: true }).click();
       await b.getByText(`${name} hinzugefügt`).waitFor();
     }
     await b.getByText("Obst & Gemüse").waitFor();
@@ -323,8 +324,10 @@ try {
     await b.getByText("Im Wagen · 3").waitFor();
     await shot(b, "19-einkaufsliste-desktop");
     await b.getByRole("button", { name: "Einkauf abschließen" }).click();
+    await b.fill("#finish-amount", "54,30");
+    await b.getByRole("dialog").getByLabel("Markt").selectOption({ label: "Lidl" });
     await b.getByRole("button", { name: "Abschließen" }).click();
-    await b.getByText("3 Artikel in den Vorrat übernommen").waitFor();
+    await b.getByText("3 Artikel in den Vorrat übernommen · 54,30 € als Lebensmittel-Ausgabe erfasst").waitFor();
     await b.goto(`${BASE}/einkauf?tab=vorrat`);
     await b.getByText("Spaghetti").waitFor();
     await b.getByText("Kühlschrank").first().waitFor();
@@ -340,6 +343,110 @@ try {
     await b.getByText("Spaghetti").waitFor();
   });
 
+  // --- Phase 4: Finanzen --------------------------------------------------------
+  const berlin = (offsetDays = 0) => new Date(Date.now() + offsetDays * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+
+  await step("Finanzen: Lebensmittel-Budget festlegen (Einkauf zählt mit)", async () => {
+    await b.goto(`${BASE}/finanzen`);
+    await b.getByText("Noch kein Monatsbudget").waitFor();
+    await b.getByRole("button", { name: "Budget für Lebensmittel festlegen" }).click();
+    assert.equal(await b.locator("#budget-cat option:checked").textContent(), "Lebensmittel");
+    await b.fill("#budget-amount", "abc");
+    await b.getByRole("button", { name: "Speichern" }).click();
+    await b.getByText("Bitte einen gültigen Betrag eingeben, z. B. 600.").waitFor();
+    await b.fill("#budget-amount", "600");
+    await b.getByRole("button", { name: "Speichern" }).click();
+    await b.getByText("Budget 600,00 € pro Monat gespeichert").waitFor();
+    await b.getByText("54,30 € von 600 €").waitFor();
+  });
+
+  await step("Finanzen: Ausgabe von Hand erfassen", async () => {
+    await b.getByRole("button", { name: "Buchung" }).click();
+    await b.fill("#tx-amount", "12,50");
+    await b.fill("#tx-desc", "Hustensaft");
+    await b.selectOption("#tx-cat", { label: "Gesundheit" });
+    await b.getByRole("button", { name: "Erfassen" }).click();
+    await b.getByText("Ausgabe über 12,50 € erfasst").waitFor();
+    await b.getByRole("tab", { name: "Buchungen" }).click();
+    await b.getByText("Hustensaft").waitFor();
+    await b.getByText(/Lebensmittel · Lidl · .* · Einkauf/).waitFor();
+  });
+
+  await step("Finanzen: optionaler CSV-Import mit Duplikaterkennung", async () => {
+    const csv = [
+      '"Buchungstag";"Verwendungszweck";"Beguenstigter/Zahlungspflichtiger";"Betrag"',
+      `"${berlin().split("-").reverse().join(".")}";"Kartenzahlung";"ALDI SUED";"-23,10"`,
+      `"${berlin().split("-").reverse().join(".")}";"Abo";"Netflix International";"-13,99"`,
+      `"${berlin().split("-").reverse().join(".")}";"Kindergeld";"Familienkasse";"255,00"`,
+    ].join("\n");
+    const importOnce = async () => {
+      await b.getByRole("button", { name: "CSV importieren" }).click();
+      await b.locator('input[type="file"]').setInputFiles({ name: "umsaetze.csv", mimeType: "text/csv", buffer: Buffer.from(csv, "latin1") });
+      await b.getByText("3 Buchungen erkannt").waitFor();
+    };
+    await importOnce();
+    assert.equal(await b.getByLabel("Kategorie für Kartenzahlung").locator("option:checked").textContent(), "Lebensmittel");
+    assert.equal(await b.getByLabel("Kategorie für Kindergeld").locator("option:checked").textContent(), "Kindergeld");
+    await shot(b, "24-csv-import-desktop");
+    await b.getByRole("button", { name: "3 Buchungen importieren" }).click();
+    await b.getByText("3 Buchungen importiert").waitFor();
+    await importOnce();
+    await b.getByRole("button", { name: "3 Buchungen importieren" }).click();
+    await b.getByText("0 Buchungen importiert, 3 bereits vorhanden").waitFor();
+    await b.getByText("Netflix International").first().waitFor();
+  });
+
+  await step("Finanzen: Fixkosten anlegen und bewusst buchen", async () => {
+    await b.getByRole("tab", { name: "Fixkosten" }).click();
+    await b.getByText("Noch keine Fixkosten").waitFor();
+    await b.getByRole("button", { name: "Fixkosten", exact: true }).click();
+    await b.fill("#rec-name", "Kita-Gebühr");
+    await b.fill("#rec-amount", "180");
+    await b.fill("#rec-next", berlin());
+    await b.selectOption("#rec-cat", { label: "Kinder" });
+    await b.getByRole("button", { name: "Anlegen" }).click();
+    await b.getByText("Kita-Gebühr angelegt").waitFor();
+    // Vertrag mit Kündigungsfrist: Frist endet in 10 Tagen
+    await b.getByRole("button", { name: "Fixkosten", exact: true }).click();
+    await b.fill("#rec-name", "Handyvertrag");
+    await b.fill("#rec-amount", "29,99");
+    await b.fill("#rec-next", berlin(20));
+    await b.fill("#rec-end", berlin(100));
+    await b.fill("#rec-notice", "90");
+    await b.getByRole("button", { name: "Anlegen" }).click();
+    await b.getByText("Handyvertrag angelegt").waitFor();
+    await b.getByText(/^Kündigung bis/).waitFor();
+    await b.getByRole("button", { name: "1 fällige Zahlung jetzt buchen" }).click();
+    await b.getByText("1 Zahlung gebucht").waitFor();
+    await b.getByRole("button", { name: /fällige Zahlung jetzt buchen/ }).waitFor({ state: "detached" });
+    await shot(b, "25-fixkosten-desktop");
+  });
+
+  await step("Finanzen: Sparziel anlegen und einzahlen", async () => {
+    await b.getByRole("tab", { name: "Sparen" }).click();
+    await b.getByRole("button", { name: "Sparziel", exact: true }).click();
+    await b.fill("#goal-name", "Sommerurlaub");
+    await b.fill("#goal-target", "2.000");
+    await b.getByRole("button", { name: "Sparziel anlegen" }).click();
+    await b.getByText("Sparziel „Sommerurlaub“ angelegt").waitFor();
+    await b.getByRole("button", { name: "Einzahlen / Entnehmen" }).click();
+    await b.fill("#deposit-amount", "150");
+    await b.getByRole("button", { name: "Einzahlen", exact: true }).click();
+    await b.getByText("Eingezahlt: 150,00 €").waitFor();
+    await b.getByText("150,00 €", { exact: true }).waitFor();
+  });
+
+  await step("Finanzen: Übersicht mit Auswertung und Kündigungswarnung", async () => {
+    await b.getByRole("tab", { name: "Übersicht" }).click();
+    await b.getByText("Ausgaben nach Kategorie").waitFor();
+    await b.getByText(/Handyvertrag.*kündbar bis/).waitFor();
+    // Lebensmittel: 54,30 Einkauf + 23,10 Aldi
+    await b.getByText("77,40 € von 600 €").waitFor();
+    await b.getByRole("button", { name: "Tabelle" }).click();
+    await b.getByRole("columnheader", { name: "Saldo" }).waitFor();
+    await shot(b, "26-finanzen-desktop");
+  });
+
   await step("Dashboard: Essens- und Einkaufskachel (iPhone)", async () => {
     await a.goto(`${BASE}/`);
     await a.getByText("Essensplan").first().waitFor();
@@ -351,6 +458,19 @@ try {
     await shot(a, "22-einkauf-iphone");
     await a.goto(`${BASE}/essen`);
     await shot(a, "23-essen-iphone");
+  });
+
+  await step("Dashboard-Budgetkachel und Finanzen auf dem iPhone", async () => {
+    await a.goto(`${BASE}/`);
+    await a.getByText("Monatsbudget").first().waitFor();
+    await a.getByText("77,40 € von 600 €").waitFor();
+    await shot(a, "27-dashboard-budget-iphone");
+    await a.goto(`${BASE}/finanzen`);
+    await a.getByText("Verlauf (6 Monate)").waitFor();
+    await shot(a, "28-finanzen-iphone");
+    await a.goto(`${BASE}/finanzen?tab=fixkosten`);
+    await a.getByText("Kita-Gebühr").waitFor();
+    await shot(a, "29-fixkosten-iphone");
   });
 
   await step("Dunkelmodus", async () => {

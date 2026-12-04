@@ -34,7 +34,7 @@ export const NAV_AREAS: NavArea[] = [
   { key: "meals", label: "Essen", href: "/essen", module: "meals", accent: "text-accent-meals", accentBg: "bg-accent-meals", status: "available", phase: 3, primaryMobile: true },
   { key: "shopping", label: "Einkauf", href: "/einkauf", module: "shopping", accent: "text-accent-shopping", accentBg: "bg-accent-shopping", status: "available", phase: 3, primaryMobile: true },
   { key: "household", label: "Haushalt", href: "/haushalt", module: "household", accent: "text-accent-household", accentBg: "bg-accent-household", status: "available", phase: 2 },
-  { key: "finance", label: "Finanzen", href: "/finanzen", module: "finance", accent: "text-accent-finance", accentBg: "bg-accent-finance", status: "planned", phase: 4 },
+  { key: "finance", label: "Finanzen", href: "/finanzen", module: "finance", accent: "text-accent-finance", accentBg: "bg-accent-finance", status: "available", phase: 4 },
   { key: "trips", label: "Ausflüge", href: "/ausfluege", module: "trips", accent: "text-accent-trips", accentBg: "bg-accent-trips", status: "planned", phase: 5 },
   { key: "family", label: "Familie", href: "/familie", module: "family", accent: "text-accent-family", accentBg: "bg-accent-family", status: "available", phase: 1 },
   { key: "ai", label: "Assistent", href: "/assistent", module: "ai", accent: "text-accent-ai", accentBg: "bg-accent-ai", status: "planned", phase: 7 },

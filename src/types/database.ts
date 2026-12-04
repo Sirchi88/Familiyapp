@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "calendar_categories": {
+            "budgets": {
+                  Row: {
+                    "amount": number,"category_id": string,"created_at": string,"family_id": string,"id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id": string,"created_at"?: string,"family_id": string,"id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "budgets_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "finance_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "budgets_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"calendar_categories": {
                   Row: {
                     "color": string,"created_at": string,"family_id": string,"id": string,"key": string | null,"name": string,"sort": number
                   }
@@ -251,6 +277,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"finance_categories": {
+                  Row: {
+                    "color": string,"created_at": string,"family_id": string,"id": string,"key": string | null,"kind": Database["public"]['Enums']["money_kind"],"name": string,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"family_id": string,"id"?: string,"key"?: string | null,"kind"?: Database["public"]['Enums']["money_kind"],"name": string,"sort"?: number
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"key"?: string | null,"kind"?: Database["public"]['Enums']["money_kind"],"name"?: string,"sort"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "finance_categories_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"meal_plan_entries": {
                   Row: {
                     "cooked_at": string | null,"created_at": string,"created_by": string | null,"date": string,"family_id": string,"id": string,"notes": string | null,"recipe_id": string | null,"servings": number,"slot": Database["public"]['Enums']["meal_slot"],"title": string | null,"updated_at": string
@@ -427,6 +473,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"recurring_payments": {
+                  Row: {
+                    "active": boolean,"amount": number,"category_id": string | null,"contract_end": string | null,"created_at": string,"family_id": string,"id": string,"interval": Database["public"]['Enums']["payment_interval"],"kind": Database["public"]['Enums']["money_kind"],"name": string,"next_due": string,"notes": string | null,"notice_days": number | null,"provider": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"amount": number,"category_id"?: string | null,"contract_end"?: string | null,"created_at"?: string,"family_id": string,"id"?: string,"interval"?: Database["public"]['Enums']["payment_interval"],"kind"?: Database["public"]['Enums']["money_kind"],"name": string,"next_due": string,"notes"?: string | null,"notice_days"?: number | null,"provider"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"amount"?: number,"category_id"?: string | null,"contract_end"?: string | null,"created_at"?: string,"family_id"?: string,"id"?: string,"interval"?: Database["public"]['Enums']["payment_interval"],"kind"?: Database["public"]['Enums']["money_kind"],"name"?: string,"next_due"?: string,"notes"?: string | null,"notice_days"?: number | null,"provider"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recurring_payments_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "finance_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recurring_payments_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rooms": {
                   Row: {
                     "created_at": string,"family_id": string,"icon": string,"id": string,"name": string,"notes": string | null,"sort": number,"updated_at": string
@@ -441,6 +513,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "rooms_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"savings_goals": {
+                  Row: {
+                    "color": string,"created_at": string,"family_id": string,"id": string,"name": string,"saved_amount": number,"target_amount": number,"target_date": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"family_id": string,"id"?: string,"name": string,"saved_amount"?: number,"target_amount": number,"target_date"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"name"?: string,"saved_amount"?: number,"target_amount"?: number,"target_date"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_goals_family_id_fkey"
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
@@ -625,6 +717,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"transactions": {
+                  Row: {
+                    "amount": number,"category_id": string | null,"counterparty": string | null,"created_at": string,"created_by": string | null,"date": string,"description": string,"family_id": string,"id": string,"import_hash": string | null,"kind": Database["public"]['Enums']["money_kind"],"member_id": string | null,"notes": string | null,"recurring_id": string | null,"source": string,"store_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id"?: string | null,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"description": string,"family_id": string,"id"?: string,"import_hash"?: string | null,"kind"?: Database["public"]['Enums']["money_kind"],"member_id"?: string | null,"notes"?: string | null,"recurring_id"?: string | null,"source"?: string,"store_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string | null,"counterparty"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"description"?: string,"family_id"?: string,"id"?: string,"import_hash"?: string | null,"kind"?: Database["public"]['Enums']["money_kind"],"member_id"?: string | null,"notes"?: string | null,"recurring_id"?: string | null,"source"?: string,"store_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transactions_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "finance_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_recurring_id_fkey"
+      columns: ["recurring_id"]
+isOneToOne: false
+      referencedRelation: "recurring_payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transactions_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -633,6 +769,9 @@ isOneToOne: false
           Functions: {
             "accept_invitation":
 { Args: { "p_code": string,"p_display_name": string }; Returns: string
+                           },
+"book_recurring":
+{ Args: { "p_family_id": string,"p_until"?: string }; Returns: number
                            },
 "complete_task":
 { Args: { "p_next_due"?: string,"p_task_id": string }; Returns: undefined
@@ -689,10 +828,13 @@ isOneToOne: false
                            },
 "seed_family_defaults":
 { Args: { "p_family_id": string }; Returns: undefined
+                           },
+"seed_finance_defaults":
+{ Args: { "p_family_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","meal_slot": "breakfast"|"lunch"|"dinner"|"snack","pantry_location": "fridge"|"freezer"|"pantry"|"cellar"|"other","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
+            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","meal_slot": "breakfast"|"lunch"|"dinner"|"snack","money_kind": "expense"|"income","pantry_location": "fridge"|"freezer"|"pantry"|"cellar"|"other","payment_interval": "monthly"|"quarterly"|"halfyearly"|"yearly","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -812,7 +954,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"meal_slot": ["breakfast", "lunch", "dinner", "snack"],"pantry_location": ["fridge", "freezer", "pantry", "cellar", "other"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
+            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"meal_slot": ["breakfast", "lunch", "dinner", "snack"],"money_kind": ["expense", "income"],"pantry_location": ["fridge", "freezer", "pantry", "cellar", "other"],"payment_interval": ["monthly", "quarterly", "halfyearly", "yearly"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
           }
         }
 } as const

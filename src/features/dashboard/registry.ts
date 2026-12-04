@@ -39,7 +39,7 @@ export const TILE_REGISTRY: TileDefinition[] = [
   { id: "tasks", title: "Aufgaben", description: "Offene Tagesaufgaben im Haushalt", module: "household", phase: 2, available: true, defaultVisible: true, span: 1 },
   { id: "meals", title: "Essensplan", description: "Was heute und diese Woche gekocht wird", module: "meals", phase: 3, available: true, defaultVisible: true, span: 1 },
   { id: "shopping", title: "Einkauf", description: "Status der Einkaufsliste", module: "shopping", phase: 3, available: true, defaultVisible: true, span: 1 },
-  { id: "budget", title: "Monatsbudget", description: "Ausgaben und verfügbares Budget", module: "finance", phase: 4, available: false, defaultVisible: true, span: 1 },
+  { id: "budget", title: "Monatsbudget", description: "Ausgaben und verfügbares Budget", module: "finance", phase: 4, available: true, defaultVisible: true, span: 1 },
   { id: "activities", title: "Familienaktivitäten", description: "Geplante Ausflüge und Ereignisse", module: "trips", phase: 5, available: false, defaultVisible: true, span: 2 },
 ];
 
