@@ -1,5 +1,6 @@
 "use server";
 
+import { SafeFetchError, safeFetchText } from "@/lib/safe-fetch";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getFamilyContext, type FamilyContext } from "@/lib/family/context";
@@ -291,20 +292,6 @@ export async function createFollowUpTasks(input: {
 // iCal-Import (z. B. Abfuhrkalender des Landkreises, Kita-, Schul-, Vereinstermine)
 // ---------------------------------------------------------------------------
 
-function isAllowedImportUrl(raw: string) {
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== "https:") return false;
-    const host = url.hostname.toLowerCase();
-    // Keine internen Ziele (Schutz vor Server-Side Request Forgery)
-    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) return false;
-    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function importIcal(input: { url?: string; content?: string; categoryId?: string | null }): Promise<ActionState & { imported?: number; updated?: number; skipped?: number }> {
   const ctx = await requireCalendarWrite();
   if (!ctx) return { error: "Dafür fehlt dir die Berechtigung." };
@@ -314,13 +301,10 @@ export async function importIcal(input: { url?: string; content?: string; catego
 
   let text = parsed.data.content;
   if (!text && parsed.data.url) {
-    if (!isAllowedImportUrl(parsed.data.url)) return { error: "Bitte eine öffentliche https- oder webcal-Adresse angeben." };
     try {
-      const res = await fetch(parsed.data.url, { signal: AbortSignal.timeout(10000), headers: { accept: "text/calendar" } });
-      if (!res.ok) return { error: `Kalender konnte nicht geladen werden (Status ${res.status}).` };
-      text = (await res.text()).slice(0, 2_000_000);
-    } catch {
-      return { error: "Kalender konnte nicht geladen werden. Bitte Adresse prüfen." };
+      text = (await safeFetchText(parsed.data.url, { accept: "text/calendar, text/plain;q=0.8" })).text;
+    } catch (e) {
+      return { error: e instanceof SafeFetchError ? e.message : "Kalender konnte nicht geladen werden. Bitte Adresse prüfen." };
     }
   }
   if (!text) return { error: "Bitte eine Datei auswählen oder eine Adresse eingeben." };

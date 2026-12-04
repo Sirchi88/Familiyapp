@@ -56,5 +56,6 @@ Kategorie „Müllabfuhr“. Ein erneuter Import aktualisiert die Termine ohne D
 | Open-Meteo | Wetter, Ortssuche | keine (nicht-kommerziell); kommerziell: API-Plan | aktiv |
 | OpenHolidays API | Schulferien je Bundesland | keine | aktiv |
 | iCal-Abos (z. B. Abfallwirtschaft) | Termine importieren | keine (nur https) | aktiv |
+| Rezeptseiten (z. B. Chefkoch) | Rezept-Import per Link | keine; nur öffentliche https-Adressen, DNS-Prüfung gegen interne Ziele | aktiv |
 | Anthropic Claude | KI-Assistent | `ANTHROPIC_API_KEY` | Phase 7 |
 | Google Calendar API | Kalender-Sync | OAuth-Client | Phase 8 |

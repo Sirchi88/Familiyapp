@@ -38,7 +38,24 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 | Wartungen/Geräte (`household_assets`) | ⏳ | Aufgabenart „Wartung“ vorhanden; Geräteverwaltung mit Dokumenten in Phase 6 |
 | Belohnungen/Challenges | ⏳ | Punkte werden bereits gesammelt; Einlösen in Phase 6 |
 
-## Phase 3 – Essen, Rezepte, Einkauf, Vorräte ⏳
+## Phase 3 – Essen, Rezepte, Einkauf, Vorräte ✅
+
+| Funktion | Status | Hinweis |
+|---|---|---|
+| Rezepte anlegen (Zutaten, Schritte, Zeiten, Schlagwörter, Notizen, Favoriten) | ✅ | Zutatenliste kann als Text eingefügt werden |
+| Rezept-Import per Link | ✅ | Liest schema.org-Rezeptdaten (z. B. Chefkoch); Ergebnis wird vor dem Speichern geprüft; SSRF-Schutz |
+| Portionen umrechnen | ✅ | |
+| Wochen-Essensplan (Frühstück, Mittag, Abend, Snack) | ✅ | Rezept oder freier Eintrag |
+| Prozess A: Essensplan → Einkaufsliste (Vorrat wird abgezogen) | ✅ | Vorschau mit Auswahl, Grundzutaten abgewählt |
+| Einkaufsliste mit Schnelleingabe („2 kg Kartoffeln“) | ✅ | Automatische Warengruppe, wird pro Artikel gelernt; gleiche Artikel werden zusammengeführt |
+| Märkte (Lidl, Aldi, Penny, Kaufland …) | ✅ | Artikel ohne Markt = „überall“; Filter pro Markt |
+| Gemeinsames Einkaufen | 🟡 | Liste aktualisiert sich alle 20 s und beim Zurückkehren in die App; Echtzeit folgt in Phase 8 |
+| Einkauf abschließen → Vorrat | ✅ | Mengen werden addiert, Lagerort automatisch |
+| Vorrat: Mengen, Lagerort, MHD-Warnung, Mindestmenge → Nachkaufen | ✅ | |
+| Gekocht → Zutaten vom Vorrat abziehen | ✅ | Optional, mit Bestätigung |
+| „Was kann ich mit dem Vorrat kochen?“ | ✅ | Rezeptfilter nach vorhandenen Zutaten |
+| Ernährungsvorlieben/Allergien | ⏳ | Laut Rückmeldung aktuell nicht benötigt |
+| Nährwerte, Preise | ⏳ | Keine verlässliche Datenquelle ohne externen Dienst – nicht erfunden |
 ## Phase 4 – Finanzen, Budgets, Statistiken ⏳
 ## Phase 5 – Urlaub, Ausflüge, Karten, Wetter ⏳ 🔌 (Karten-/Orts-API)
 ## Phase 6 – Dokumente, Organisation, Erinnerungen, Familiengedächtnis ⏳
@@ -47,11 +64,11 @@ Legende: ✅ fertig & getestet · 🟡 teilweise · ⏳ geplant · 🔌 externe 
 
 ## Qualitätssicherung je Phase
 
-| Prüfung | Befehl | Stand Phase 2 |
+| Prüfung | Befehl | Stand Phase 3 |
 |---|---|---|
 | Typprüfung | `npm run typecheck` | ✅ |
 | Lint | `npm run lint` | ✅ |
-| Unit-Tests | `npm test` | ✅ 47 Tests |
-| Datenbank/RLS | `npm run test:db` | ✅ 61 Tests |
-| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 25 Schritte |
+| Unit-Tests | `npm test` | ✅ 92 Tests |
+| Datenbank/RLS | `npm run test:db` | ✅ 91 Tests |
+| End-to-End (iPhone + Desktop, hell/dunkel) | `npm run test:e2e` | ✅ 33 Schritte |
 | Produktions-Build | `npm run build` | ✅ |

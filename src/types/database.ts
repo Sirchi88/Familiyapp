@@ -251,6 +251,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"meal_plan_entries": {
+                  Row: {
+                    "cooked_at": string | null,"created_at": string,"created_by": string | null,"date": string,"family_id": string,"id": string,"notes": string | null,"recipe_id": string | null,"servings": number,"slot": Database["public"]['Enums']["meal_slot"],"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cooked_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"date": string,"family_id": string,"id"?: string,"notes"?: string | null,"recipe_id"?: string | null,"servings"?: number,"slot"?: Database["public"]['Enums']["meal_slot"],"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "cooked_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"date"?: string,"family_id"?: string,"id"?: string,"notes"?: string | null,"recipe_id"?: string | null,"servings"?: number,"slot"?: Database["public"]['Enums']["meal_slot"],"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meal_plan_entries_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meal_plan_entries_recipe_id_fkey"
+      columns: ["recipe_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"member_permission_overrides": {
                   Row: {
                     "access": Database["public"]['Enums']["access_level"],"family_id": string,"member_id": string,"module": Database["public"]['Enums']["app_module"]
@@ -277,6 +303,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pantry_items": {
+                  Row: {
+                    "best_before": string | null,"category": string,"created_at": string,"family_id": string,"id": string,"location": Database["public"]['Enums']["pantry_location"],"min_quantity": number | null,"name": string,"notes": string | null,"product_id": string | null,"quantity": number | null,"unit": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "best_before"?: string | null,"category"?: string,"created_at"?: string,"family_id": string,"id"?: string,"location"?: Database["public"]['Enums']["pantry_location"],"min_quantity"?: number | null,"name": string,"notes"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"unit"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "best_before"?: string | null,"category"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"location"?: Database["public"]['Enums']["pantry_location"],"min_quantity"?: number | null,"name"?: string,"notes"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"unit"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pantry_items_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pantry_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "category": string,"created_at": string,"default_store_id": string | null,"default_unit": string | null,"family_id": string,"id": string,"name": string,"updated_at": string,"use_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string,"created_at"?: string,"default_store_id"?: string | null,"default_unit"?: string | null,"family_id": string,"id"?: string,"name": string,"updated_at"?: string,"use_count"?: number
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"default_store_id"?: string | null,"default_unit"?: string | null,"family_id"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"use_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_default_store_id_fkey"
+      columns: ["default_store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "active_family_id": string | null,"created_at": string,"display_name": string,"id": string,"updated_at": string
@@ -297,6 +375,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"recipe_ingredients": {
+                  Row: {
+                    "family_id": string,"id": string,"name": string,"note": string | null,"product_id": string | null,"quantity": number | null,"recipe_id": string,"sort": number,"unit": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "family_id": string,"id"?: string,"name": string,"note"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"recipe_id": string,"sort"?: number,"unit"?: string | null
+                  }
+                  Update: {
+                    "family_id"?: string,"id"?: string,"name"?: string,"note"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"recipe_id"?: string,"sort"?: number,"unit"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recipe_ingredients_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recipe_ingredients_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recipe_ingredients_recipe_id_fkey"
+      columns: ["recipe_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recipes": {
+                  Row: {
+                    "cook_minutes": number | null,"created_at": string,"created_by": string | null,"description": string | null,"family_id": string,"favorite": boolean,"id": string,"image_url": string | null,"notes": string | null,"prep_minutes": number | null,"servings": number,"source_url": string | null,"steps": (string)[],"tags": (string)[],"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"family_id": string,"favorite"?: boolean,"id"?: string,"image_url"?: string | null,"notes"?: string | null,"prep_minutes"?: number | null,"servings"?: number,"source_url"?: string | null,"steps"?: (string)[],"tags"?: (string)[],"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cook_minutes"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"family_id"?: string,"favorite"?: boolean,"id"?: string,"image_url"?: string | null,"notes"?: string | null,"prep_minutes"?: number | null,"servings"?: number,"source_url"?: string | null,"steps"?: (string)[],"tags"?: (string)[],"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recipes_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rooms": {
                   Row: {
                     "created_at": string,"family_id": string,"icon": string,"id": string,"name": string,"notes": string | null,"sort": number,"updated_at": string
@@ -311,6 +441,82 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "rooms_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shopping_items": {
+                  Row: {
+                    "added_by": string | null,"category": string,"checked": boolean,"checked_at": string | null,"checked_by": string | null,"created_at": string,"family_id": string,"id": string,"name": string,"note": string | null,"product_id": string | null,"quantity": number | null,"source_meal_id": string | null,"source_recipe_id": string | null,"store_id": string | null,"unit": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by"?: string | null,"category"?: string,"checked"?: boolean,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"family_id": string,"id"?: string,"name": string,"note"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"source_meal_id"?: string | null,"source_recipe_id"?: string | null,"store_id"?: string | null,"unit"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "added_by"?: string | null,"category"?: string,"checked"?: boolean,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"family_id"?: string,"id"?: string,"name"?: string,"note"?: string | null,"product_id"?: string | null,"quantity"?: number | null,"source_meal_id"?: string | null,"source_recipe_id"?: string | null,"store_id"?: string | null,"unit"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shopping_items_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_checked_by_fkey"
+      columns: ["checked_by"]
+isOneToOne: false
+      referencedRelation: "family_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_source_meal_id_fkey"
+      columns: ["source_meal_id"]
+isOneToOne: false
+      referencedRelation: "meal_plan_entries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_source_recipe_id_fkey"
+      columns: ["source_recipe_id"]
+isOneToOne: false
+      referencedRelation: "recipes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shopping_items_store_id_fkey"
+      columns: ["store_id"]
+isOneToOne: false
+      referencedRelation: "stores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stores": {
+                  Row: {
+                    "color": string,"created_at": string,"family_id": string,"id": string,"name": string,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: string,"created_at"?: string,"family_id": string,"id"?: string,"name": string,"sort"?: number
+                  }
+                  Update: {
+                    "color"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"name"?: string,"sort"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stores_family_id_fkey"
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
@@ -431,6 +637,9 @@ isOneToOne: false
 "complete_task":
 { Args: { "p_next_due"?: string,"p_task_id": string }; Returns: undefined
                            },
+"cook_meal":
+{ Args: { "p_deduct"?: boolean,"p_entry_id": string }; Returns: number
+                           },
 "create_family":
 { Args: { "p_color"?: string,"p_display_name": string,"p_name": string }; Returns: string
                            },
@@ -443,6 +652,9 @@ isOneToOne: false
 "family_role_of_current_user":
 { Args: { "p_family_id": string }; Returns: Database["public"]['Enums']["family_role"]
                            },
+"finish_shopping":
+{ Args: { "p_family_id": string,"p_to_pantry"?: boolean }; Returns: number
+                           },
 "has_module_access":
 { Args: { "p_family_id": string,"p_min": Database["public"]['Enums']["access_level"],"p_module": Database["public"]['Enums']["app_module"] }; Returns: boolean
                            },
@@ -451,6 +663,9 @@ isOneToOne: false
                            },
 "is_family_member":
 { Args: { "p_family_id": string }; Returns: boolean
+                           },
+"is_product_category":
+{ Args: { "p": string }; Returns: boolean
                            },
 "leave_family":
 { Args: { "p_family_id": string }; Returns: undefined
@@ -463,6 +678,12 @@ isOneToOne: false
               "access": Database["public"]['Enums']["access_level"],"module": Database["public"]['Enums']["app_module"]
             }[]
                            },
+"pantry_add":
+{ Args: { "p_category": string,"p_family_id": string,"p_name": string,"p_product_id": string,"p_quantity": number,"p_unit": string }; Returns: undefined
+                           },
+"pantry_location_for":
+{ Args: { "p_category": string }; Returns: Database["public"]['Enums']["pantry_location"]
+                           },
 "reopen_task":
 { Args: { "p_task_id": string }; Returns: undefined
                            },
@@ -471,7 +692,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
+            "access_level": "none"|"read"|"write","app_module": "dashboard"|"calendar"|"meals"|"shopping"|"household"|"finance"|"trips"|"family"|"documents"|"ai"|"settings","family_role": "admin"|"parent"|"child"|"caregiver","meal_slot": "breakfast"|"lunch"|"dinner"|"snack","pantry_location": "fridge"|"freezer"|"pantry"|"cellar"|"other","task_kind": "task"|"cleaning"|"plants"|"maintenance"|"project","task_priority": "low"|"normal"|"high","task_status": "open"|"done"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -591,7 +812,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
+            "access_level": ["none", "read", "write"],"app_module": ["dashboard", "calendar", "meals", "shopping", "household", "finance", "trips", "family", "documents", "ai", "settings"],"family_role": ["admin", "parent", "child", "caregiver"],"meal_slot": ["breakfast", "lunch", "dinner", "snack"],"pantry_location": ["fridge", "freezer", "pantry", "cellar", "other"],"task_kind": ["task", "cleaning", "plants", "maintenance", "project"],"task_priority": ["low", "normal", "high"],"task_status": ["open", "done"]
           }
         }
 } as const

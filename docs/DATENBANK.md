@@ -39,12 +39,26 @@ Funktionen: `complete_task` (protokolliert, rückt Wiederholungen vor), `reopen_
 Trigger `assert_same_family` verhindert Verknüpfungen über Familiengrenzen hinweg.
 RLS: Kalender-Tabellen über Modul `calendar`, Haushalt über Modul `household`.
 
+## Umgesetzt (Phase 3) – `supabase/migrations/20261205090000_meals_shopping.sql`
+
+| Tabelle | Zweck |
+|---|---|
+| `stores` | Märkte der Familie (frei anlegbar). |
+| `products` | Verbindet Rezeptzutat ↔ Einkaufsartikel ↔ Vorrat; merkt sich Warengruppe und Einheit. |
+| `recipes`, `recipe_ingredients` | Rezepte; Mengen normalisiert (kg → g, l → ml). |
+| `meal_plan_entries` | Essensplan (Datum, Mahlzeit, Rezept oder freier Titel, Portionen, gekocht). |
+| `shopping_items` | Einkaufsliste mit Warengruppe, Markt, Herkunft (Rezept/Plan), abgehakt von. |
+| `pantry_items` | Vorrat mit Lagerort, Menge, Mindestmenge, Mindesthaltbarkeit. |
+
+Funktionen: `finish_shopping` (Abgehaktes → Vorrat), `cook_meal` (Vorrat verringern), `pantry_add`.
+Trigger `assert_same_family_meals` verhindert familienübergreifende Verknüpfungen.
+RLS: Rezepte/Essensplan über Modul `meals`; Einkauf, Märkte, Vorrat über `shopping`; Produkte über beide.
+
 ## Geplant
 
 | Phase | Tabellen |
 |---|---|
 | 6 (aus Phase 2 verschoben) | `calendar_event_attachments`, `household_assets`, `maintenance_records` |
-| 3 | `recipes`, `recipe_ingredients`, `recipe_steps`, `meal_plans`, `meals`, `food_preferences`, `shopping_lists`, `shopping_items`, `pantry_items`, `products` (Normalisierung Zutat ↔ Einkauf ↔ Vorrat) |
 | 4 | `financial_categories`, `budgets`, `transactions`, `recurring_expenses`, `contracts` (Kündigungsfristen), `savings_goals` |
 | 5 | `trips`, `trip_destinations`, `trip_activities`, `trip_bookings`, `outings`, `saved_places`, `packing_lists`, `packing_items` |
 | 6 | `documents` (Storage-Bucket, privat, signierte URLs), `contacts`, `family_notes`, `memories`, `photos`, `notifications`, `reminders`, `challenges`, `rewards`, `reward_redemptions`, `points_ledger` |

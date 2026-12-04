@@ -1,5 +1,5 @@
 /**
- * End-to-End-Smoke-Test der Kernabläufe (Phase 1 + 2).
+ * End-to-End-Smoke-Test der Kernabläufe (Phase 1–3).
  * Voraussetzungen: lokale Supabase (npm run db:start) und laufende App (npm run dev/start).
  *   BASE_URL=http://localhost:3000 SCREENSHOT_DIR=./screenshots npm run test:e2e
  */
@@ -17,12 +17,14 @@ const shot = async (page, name) => SHOTS && page.screenshot({ path: `${SHOTS}/${
 
 const browser = await chromium.launch();
 const results = [];
+const openPages = [];
 const step = async (name, fn) => {
   try {
     await fn();
     results.push(["✓", name]);
   } catch (e) {
     results.push(["✗", name, e.message.split("\n")[0]]);
+    if (SHOTS) for (const [i, p] of openPages.entries()) await p.screenshot({ path: `${SHOTS}/fehler-${i}.png`, fullPage: true }).catch(() => {});
     throw e;
   }
 };
@@ -40,6 +42,7 @@ try {
   // --- Elternteil A (iPhone) -------------------------------------------------
   const iphone = await browser.newContext({ ...devices["iPhone 14"], locale: "de-DE", timezoneId: "Europe/Berlin" });
   const a = await iphone.newPage();
+  openPages.push(a);
   const errors = [];
   a.on("pageerror", (e) => errors.push(e.message));
 
@@ -91,8 +94,10 @@ try {
   });
 
   await step("Geplante Bereiche sind gekennzeichnet (kein toter Button)", async () => {
-    await a.getByRole("button", { name: "Essen" }).click();
-    await a.getByText("Essen wird in Phase 3 umgesetzt.").waitFor();
+    await a.getByRole("button", { name: "Mehr" }).click();
+    await a.getByRole("button", { name: /Finanzen/ }).click();
+    await a.getByText("Finanzen wird in Phase 4 umgesetzt.").waitFor();
+    await a.keyboard.press("Escape");
   });
 
   await step("Kind ohne Konto mit Geburtstag anlegen", async () => {
@@ -117,6 +122,7 @@ try {
   // --- Elternteil B (Desktop) -----------------------------------------------
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "de-DE", timezoneId: "Europe/Berlin" });
   const b = await desktop.newPage();
+  openPages.push(b);
   b.on("pageerror", (e) => errors.push(e.message));
 
   await step("Einladungslink → Registrierung → Beitritt", async () => {
@@ -237,6 +243,114 @@ try {
   await step("Einstellungen: Bundesland (Standard Bayern)", async () => {
     await a.goto(`${BASE}/einstellungen`);
     assert.equal(await a.locator("#stateCode").inputValue(), "BY");
+  });
+
+  // --- Phase 3: Essen, Rezepte, Einkauf, Vorrat -------------------------------
+  await step("Einkauf: Markt anlegen und Artikel per Schnelleingabe", async () => {
+    await b.goto(`${BASE}/einkauf`);
+    await b.getByText("Die Einkaufsliste ist leer").waitFor();
+    await b.getByRole("button", { name: "Märkte" }).click();
+    await b.getByRole("dialog").getByRole("button", { name: "Lidl" }).click();
+    await b.getByText("Lidl hinzugefügt").waitFor();
+    await b.keyboard.press("Escape");
+    for (const [t, name] of [["2 kg Kartoffeln", "Kartoffeln"], ["Milch", "Milch"]]) {
+      await b.getByLabel("Artikel hinzufügen").fill(t);
+      await b.getByLabel("Artikel hinzufügen").press("Enter");
+      await b.getByText(`${name} hinzugefügt`).waitFor();
+    }
+    await b.getByText("Obst & Gemüse").waitFor();
+    await b.getByText("Milch, Käse & Eier").waitFor();
+    await b.getByText("2 kg", { exact: false }).first().waitFor();
+  });
+
+  let recipeUrl;
+  await step("Rezept anlegen (Zutatenliste einfügen)", async () => {
+    await b.goto(`${BASE}/essen?tab=rezepte`);
+    await b.getByText("Noch keine Rezepte").waitFor();
+    await b.getByRole("button", { name: "Rezept", exact: true }).click();
+    await b.fill("#recipe-title", "Spaghetti Bolognese");
+    await b.getByRole("button", { name: "Liste einfügen" }).click();
+    await b.getByLabel("Zutatenliste einfügen").fill("500 g Spaghetti\n400 g Hackfleisch\n1 Prise Salz");
+    await b.getByRole("button", { name: "Übernehmen" }).click();
+    await b.fill("#recipe-steps", "Hackfleisch anbraten.\n\nNudeln kochen.");
+    await b.getByRole("button", { name: "Rezept speichern" }).click();
+    await b.waitForURL(/\/essen\/rezept\//);
+    recipeUrl = b.url();
+    await b.getByText("500 g").waitFor();
+  });
+
+  await step("Rezept: Portionen umrechnen", async () => {
+    for (let i = 0; i < 4; i++) await b.getByRole("button", { name: "Mehr Portionen" }).first().click();
+    await b.getByText("8 Portionen").waitFor();
+    await b.getByText("1 kg").waitFor();
+    await shot(b, "16-rezept-desktop");
+    for (let i = 0; i < 4; i++) await b.getByRole("button", { name: "Weniger Portionen" }).first().click();
+  });
+
+  await step("Rezeptimport blockiert interne Adressen", async () => {
+    await b.goto(`${BASE}/essen?tab=rezepte`);
+    await b.getByRole("button", { name: "Rezept", exact: true }).click();
+    await b.fill("#recipe-url", "https://localhost/rezept");
+    await b.getByRole("button", { name: "Lesen" }).click();
+    await b.getByText("Bitte eine öffentliche https-Adresse angeben.").waitFor();
+    await b.keyboard.press("Escape");
+  });
+
+  await step("Essensplan: Rezept für heute eintragen", async () => {
+    await b.goto(recipeUrl);
+    await b.getByRole("button", { name: "In den Essensplan" }).click();
+    await b.getByRole("button", { name: "Eintragen" }).click();
+    await b.getByText("Im Essensplan eingetragen").waitFor();
+    await b.goto(`${BASE}/essen`);
+    await b.getByRole("link", { name: "Spaghetti Bolognese" }).waitFor();
+    await shot(b, "17-essensplan-desktop");
+  });
+
+  await step("Prozess A: Zutaten der Woche auf die Einkaufsliste", async () => {
+    await b.getByRole("button", { name: "Zutaten einkaufen" }).click();
+    await b.getByText("Grundzutaten wie Salz").waitFor();
+    assert.equal(await b.getByRole("checkbox", { name: /Salz/ }).getAttribute("aria-checked"), "false", "Salz nicht vorausgewählt");
+    await shot(b, "18-zutaten-vorschau-desktop");
+    await b.getByRole("button", { name: /2 Artikel auf die Einkaufsliste/ }).click();
+    await b.getByText(/Artikel auf der Einkaufsliste/).waitFor();
+  });
+
+  await step("Einkauf abhaken, abschließen → Vorrat", async () => {
+    await b.goto(`${BASE}/einkauf`);
+    await b.getByRole("checkbox", { name: "Spaghetti abhaken" }).click();
+    await b.getByRole("checkbox", { name: "Hackfleisch abhaken" }).click();
+    await b.getByRole("checkbox", { name: "Kartoffeln abhaken" }).click();
+    await b.getByText("Im Wagen · 3").waitFor();
+    await shot(b, "19-einkaufsliste-desktop");
+    await b.getByRole("button", { name: "Einkauf abschließen" }).click();
+    await b.getByRole("button", { name: "Abschließen" }).click();
+    await b.getByText("3 Artikel in den Vorrat übernommen").waitFor();
+    await b.goto(`${BASE}/einkauf?tab=vorrat`);
+    await b.getByText("Spaghetti").waitFor();
+    await b.getByText("Kühlschrank").first().waitFor();
+    await shot(b, "20-vorrat-desktop");
+  });
+
+  await step("Gekocht → Vorrat wird verringert", async () => {
+    await b.goto(`${BASE}/essen`);
+    await b.getByRole("checkbox", { name: "Spaghetti Bolognese als gekocht markieren" }).click();
+    await b.getByRole("button", { name: "Gekocht – Zutaten vom Vorrat abziehen" }).click();
+    await b.getByText(/Guten Appetit! 2 Vorräte aktualisiert/).waitFor();
+    await b.goto(`${BASE}/einkauf?tab=vorrat`);
+    await b.getByText("Spaghetti").waitFor();
+  });
+
+  await step("Dashboard: Essens- und Einkaufskachel (iPhone)", async () => {
+    await a.goto(`${BASE}/`);
+    await a.getByText("Essensplan").first().waitFor();
+    await a.getByRole("link", { name: "Spaghetti Bolognese" }).first().waitFor();
+    await a.getByText(/offen/).first().waitFor();
+    await shot(a, "21-dashboard-phase3-iphone");
+    await a.goto(`${BASE}/einkauf`);
+    await a.getByText("Milch").first().waitFor();
+    await shot(a, "22-einkauf-iphone");
+    await a.goto(`${BASE}/essen`);
+    await shot(a, "23-essen-iphone");
   });
 
   await step("Dunkelmodus", async () => {

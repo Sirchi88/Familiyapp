@@ -4,6 +4,9 @@ import { mergeLayout } from "@/features/dashboard/layout";
 import type { SetupStep } from "@/features/dashboard/tiles/setup-tile";
 import { loadCategories, loadOccurrences } from "@/features/calendar/data";
 import { loadOpenTasks, loadRooms } from "@/features/household/data";
+import { loadMealPlan } from "@/features/meals/data";
+import { loadPantry, loadShoppingItems } from "@/features/shopping/data";
+import { expiryStatus, isLow } from "@/features/shopping/pantry-status";
 import { getFamilyContext } from "@/lib/family/context";
 import { formatPlainDate, todayIn } from "@/lib/dates";
 import { addDays } from "@/lib/recurrence";
@@ -41,7 +44,7 @@ export default async function DashboardPage() {
   // Kacheldaten nur laden, wenn das jeweilige Modul lesbar ist
   const todayDate = todayIn(ctx.family.timezone);
   const today = formatPlainDate(todayDate);
-  const [events, tasks] = await Promise.all([
+  const [events, tasks, meals, shopping] = await Promise.all([
     hasAccess(ctx.permissions.calendar, "read")
       ? Promise.all([loadOccurrences(ctx, todayDate, addDays(todayDate, 7)), loadCategories(ctx)]).then(([occurrences, categories]) => ({
           today,
@@ -58,7 +61,21 @@ export default async function DashboardPage() {
           rooms: rooms.map((r) => [r.id, r.name] as [string, string]),
         }))
       : null,
+    hasAccess(ctx.permissions.meals, "read")
+      ? loadMealPlan(ctx, today, formatPlainDate(addDays(todayDate, 6))).then((entries) => ({
+          today,
+          entries: entries.map(({ id, date, slot, title, recipeId, cooked }) => ({ id, date, slot, title, recipeId, cooked })),
+        }))
+      : null,
+    hasAccess(ctx.permissions.shopping, "read")
+      ? Promise.all([loadShoppingItems(ctx), loadPantry(ctx)]).then(([items, pantry]) => ({
+          open: items.filter((i) => !i.checked).map(({ id, name, quantity, unit }) => ({ id, name, quantity, unit })),
+          inCart: items.filter((i) => i.checked).length,
+          low: pantry.filter(isLow).length,
+          expiring: pantry.filter((p) => expiryStatus(p.bestBefore, today) !== null).length,
+        }))
+      : null,
   ]);
 
-  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} />;
+  return <Dashboard initialLayout={mergeLayout(stored?.tiles)} setupSteps={steps} events={events} tasks={tasks} meals={meals} shopping={shopping} />;
 }
